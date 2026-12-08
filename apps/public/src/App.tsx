@@ -350,11 +350,11 @@ export default function App() {
   } else {
     content = <div className="project-page"><section className="project-intro section-wrap"><div className="section-index">{t('project_kicker','05 — LE PROJET')}</div><h1>{t('project_title_first','UNE BASE')}<br/><em>{t('project_title_second','DOCUMENTAIRE.')}</em></h1><p>{t('project_intro','2 Passions rassemble des dossiers, des événements, des sources et des médias liés aux mobilisations. La base permet de consulter les archives, de les retrouver par date ou territoire et de contribuer à leur documentation.')}</p></section>
       <section className="project-principles"><div className="section-wrap project-principle-grid">
-        <div><span>01 / CONSULTER</span><h2>DES DOSSIERS<br/>DOCUMENTÉS.</h2><p>Chaque fiche rassemble les informations publiées, leur contexte et les documents associés.</p></div>
-        <div><span>02 / RETROUVER</span><h2>DATES, LIEUX<br/>ET SOURCES.</h2><p>La recherche, la carte et la chronologie permettent de naviguer dans les archives.</p></div>
+        <div><span>{t('project_principle_1_label','01 / CONSULTER')}</span><h2>{t('project_principle_1_title','DES DOSSIERS DOCUMENTÉS.')}</h2><p>{t('project_principle_1_text,'+'\'Chaque fiche rassemble les informations publiées, leur contexte et les documents associés.\')}</p></div>
+        <div><span>{t('project_principle_2_label','02 / RETROUVER')}</span><h2>{t('project_principle_2_title','DATES, LIEUX ET SOURCES.')}</h2><p>{t('project_principle_2_text,'+'\'La recherche, la carte et la chronologie permettent de naviguer dans les archives.\')}</p></div>
         <div><span>{t('project_principle_3_label','03 / CONTRIBUER')}</span><h2>{t('project_principle_3_title','ENRICHIR LA BASE.')}</h2><p>{t('project_principle_3_text','Les documents et corrections transmis sont examinés avant toute publication.')}</p></div>
       </div></section>
-      <section className="contribute-invite section-wrap"><div><div className="section-index">{t('contribute_kicker','CONTRIBUER À LA MÉMOIRE COMMUNE')}</div><h2 style={{whiteSpace:'pre-line'}}>{t('contribute_title','UNE TRACE À TRANSMETTRE ?').replace(' À ',' À\n')}<span className="red-dot"> ?</span></h2><p>{t('contribute_text,'+'\'Un document, une source, un témoignage ou une correction peut enrichir un dossier. Chaque envoi est examiné par l’équipe avant toute éventuelle publication.\')}</p></div><div className="contribute-side"><ShieldCheck size={34}/><b>{t('contribute_warning_title',"RIEN N'EST PUBLIÉ AUTOMATIQUEMENT.")}</b><p>{t('contribute_warning_text',"Évite de transmettre des noms de mineurs, des coordonnées privées ou des informations qui pourraient exposer quelqu'un à un risque.")}</p></div></section>
+      <section className="contribute-invite section-wrap"><div><div className="section-index">{t('contribute_kicker','CONTRIBUER À LA MÉMOIRE COMMUNE')}</div><h2 style={{whiteSpace:'pre-line'}}>{t('contribute_title','UNE TRACE À TRANSMETTRE ?').replace(' À ',' À\n').replace(' ?','')}<span className="red-dot"> ?</span></h2><p>{t('contribute_text','Un document, une source, un témoignage ou une correction peut enrichir un dossier. Chaque envoi est examiné par l’équipe avant toute éventuelle publication.')}</p></div><div className="contribute-side"><ShieldCheck size={34}/><b>{t('contribute_warning_title',"RIEN N'EST PUBLIÉ AUTOMATIQUEMENT.")}</b><p>{t('contribute_warning_text',"Évite de transmettre des noms de mineurs, des coordonnées privées ou des informations qui pourraient exposer quelqu'un à un risque.")}</p></div></section>
       <ContributionForm/>
     </div>
   }
@@ -371,9 +371,9 @@ export default function App() {
     </header>
     <main key={page} aria-label={pageTitle[page]}>{content}</main>
     <footer className="site-footer">
-      <button className="brand footer-brand" onClick={() => navigate('accueil')} aria-label="2 Passions, accueil"><BrandMark/><span>2 Passions</span></button>
+      <button className="brand footer-brand" onClick={() => navigate('accueil')} aria-label="2 Passions, accueil"><BrandMark/><span>{t('site_name','2 Passions')}</span></button>
       <div className="footer-signature">{t('footer_signature','ARCHIVER. DOCUMENTER. TRANSMETTRE.').split(' ').map((word,i)=><span key={i}>{word}{i<2?<br/>:null}</span>)}</div>
-      <div className="footer-nav">{pages.map((entry) => <button key={entry.id} onClick={() => navigate(entry.id)}>{entry.label}</button>)}</div>
+      <div className="footer-nav">{pages.map((entry) => <button key={entry.id} onClick={() => navigate(entry.id)}>{t('nav_'+entry.id,entry.label)}</button>)}</div>
       <div className="footer-note"><span>{t('footer_label','ARCHIVE DOCUMENTAIRE INDÉPENDANTE')}</span><small>{t('footer_text','Les contenus sont publiés après examen éditorial. Les sources et les limites doivent rester consultables.')}</small><small>{t('footer_copyright','© 2 Passions')}</small></div>
     </footer>
     {!isSupabaseConfigured && <div className="config-banner">CONNEXION À LA BASE DOCUMENTAIRE NON CONFIGURÉE</div>}
