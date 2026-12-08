@@ -128,3 +128,29 @@
 .school-manager .school-admin-row{gap:9px}
 .school-admin-row .map-editor-indicator{font-size:9px;white-space:normal}
 @media(max-width:700px){.site-editor-intro{flex-direction:column}.site-editor-fields{grid-template-columns:1fr}.site-editor-footer{align-items:flex-start;flex-direction:column}.school-form-modal{width:96vw;padding:16px}.school-admin-row{flex-wrap:wrap}}
+
+/* Veille éditoriale personnalisée */
+.watch-personalized{align-items:start}
+.watch-learning{border:1px solid #d9d5cc;background:#f7f5f0;padding:14px;margin:14px 0 18px}
+.watch-learning-title{display:flex;align-items:center;gap:10px;color:#242424}
+.watch-learning-title>svg{color:var(--red);flex-shrink:0}
+.watch-learning-title b,.watch-learning-title small{display:block}
+.watch-learning-title b{font-size:12px}
+.watch-learning-title small{font-size:10px;color:#777;margin-top:3px;line-height:1.45}
+.watch-learning-stats{display:flex;flex-wrap:wrap;gap:8px 18px;margin:13px 0;font-size:10px;color:#777}
+.watch-learning-stats b{font:18px Anton,sans-serif;color:#171717;margin-right:4px}
+.watch-learning-terms{display:flex;flex-wrap:wrap;gap:5px}
+.watch-learning-terms span{font:9px 'IBM Plex Mono',monospace;padding:5px 7px;background:#fff;border:1px solid #ddd}
+.watch-learning-terms .learn-positive{color:#236344;border-color:#c7dfd0}
+.watch-learning-terms .learn-negative{color:#a3262c;border-color:#e6c9c9}
+.feed-form h3,.watch-feed-heading h3{display:flex;align-items:center;gap:7px;font-size:12px;margin:0 0 12px}
+.watch-feed-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:18px}
+.watch-feed-heading small{font-size:9px;color:#888}
+.watch-filters{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}
+.watch-filters button{display:inline-flex;align-items:center;gap:5px;padding:7px 9px;border:1px solid #d9d5cc;background:#fff;color:#555;font:9px 'IBM Plex Mono',monospace;cursor:pointer}
+.watch-filters button.active{background:#171717;color:#fff;border-color:#171717}
+.watch-score-row{display:flex;align-items:center;gap:8px;margin:8px 0}
+.watch-score{font:9px 'IBM Plex Mono',monospace;letter-spacing:.04em;color:#777}
+.watch-item-priority{border-left:3px solid var(--red);padding-left:12px;background:#fcfaf6}
+.watch-item-priority .watch-score{color:var(--red);font-weight:700}
+@media(max-width:700px){.watch-learning-stats{display:grid;grid-template-columns:1fr 1fr}.watch-feed-heading{align-items:flex-start;flex-direction:column}}
