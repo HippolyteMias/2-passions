@@ -7,7 +7,7 @@ type MediaRow = { id: string; entity_id: string | null; storage_path: string; pu
 type MediaView = MediaRow & { previewUrl: string | null }
 type Rect = { x:number; y:number; w:number; h:number }
 
-export default function MediaLibrary({ profileId, entities, canEdit, onMessage }: { profileId:string; entities:EntityOption[]; canEdit:boolean; canDelete:boolean; onMessage:(value:string)=>void }) {
+export default function MediaLibrary({ profileId, entities, canEdit, canDelete, onMessage }: { profileId:string; entities:EntityOption[]; canEdit:boolean; canDelete:boolean; onMessage:(value:string)=>void }) {
  const canvasRef=useRef<HTMLCanvasElement|null>(null), imageRef=useRef<HTMLImageElement|null>(null)
  const [file,setFile]=useState<File|null>(null),[caption,setCaption]=useState(''),[credit,setCredit]=useState(''),[entityId,setEntityId]=useState('')
  const [rights,setRights]=useState(false),[consent,setConsent]=useState(false),[anonymized,setAnonymized]=useState(false)
