@@ -81,3 +81,21 @@
 .workspace-shortcuts button small{font-size:10px;color:#777;line-height:1.45;margin-top:3px}
 .workspace-shortcuts button:hover{border-color:var(--red);background:#fff}
 @media(max-width:600px){.workspace-shortcuts{grid-template-columns:1fr}}
+
+/* Gestion des fiches lycées */
+.school-manager-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:16px}
+.school-manager-heading h2{font-size:20px;line-height:1.2;margin:5px 0}
+.school-manager-heading p{font-size:11px;color:#777;line-height:1.5;margin:6px 0 0}
+.school-manager-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.school-manager-stats>div{background:#171717;color:#fff;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.school-manager-stats b{font:20px Anton,sans-serif}.school-manager-stats span{font-size:9px;color:#bbb;text-align:right}
+.school-admin-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);min-width:0}
+.school-admin-icon{width:32px;height:32px;display:grid;place-items:center;background:#f1eee8;color:var(--red);flex-shrink:0}
+.school-admin-info{flex:1;min-width:0}.school-admin-info b,.school-admin-info small{display:block;overflow-wrap:anywhere}
+.school-admin-info b{font-size:12px;line-height:1.4}.school-admin-info small{font-size:10px;color:#888;margin-top:3px}
+.school-link-panel{margin-top:16px}
+.school-event-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 16px}
+.school-event-checks label{display:flex;align-items:flex-start;gap:9px;padding:10px;border:1px solid var(--line);min-width:0;cursor:pointer}
+.school-event-checks label span{min-width:0}.school-event-checks b,.school-event-checks small{display:block;overflow-wrap:anywhere}
+.school-event-checks b{font-size:11px;line-height:1.35}.school-event-checks small{font-size:9px;color:#888;line-height:1.45;margin-top:4px}
+@media(max-width:650px){.school-manager-heading{flex-direction:column}.school-manager-stats{grid-template-columns:1fr}.school-manager-stats>div{justify-content:space-between}.school-event-checks{grid-template-columns:1fr}.school-admin-row{flex-wrap:wrap}}
