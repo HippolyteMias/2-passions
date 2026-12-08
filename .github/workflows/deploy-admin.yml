@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: cloudflare-admin-production
+  group: cloudflare-admin-production-v2
   cancel-in-progress: true
 
 jobs:
