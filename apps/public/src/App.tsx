@@ -381,7 +381,7 @@ export default function App() {
     <footer className="site-footer">
       <button className="brand footer-brand" onClick={() => navigate('accueil')} aria-label="2 Passions, accueil"><BrandMark/><span>{t('site_name','2 Passions')}</span></button>
       <div className="footer-signature">{t('footer_signature','ARCHIVER. DOCUMENTER. TRANSMETTRE.').split(' ').map((word,i)=><span key={i}>{word}{i<2?<br/>:null}</span>)}</div>
-      <div className="footer-nav">{pages.map((entry) => <button key={entry.id} onClick={() => navigate(entry.id)}>{t('nav_'+entry.id,entry.label)}</button>)}</div>
+      <div className="footer-nav">{visiblePages.map((entry) => <button key={entry.id} onClick={() => navigate(entry.id)}>{t('nav_'+entry.id,entry.label)}</button>)}</div>
       <div className="footer-note"><span>{t('footer_label','ARCHIVE DOCUMENTAIRE INDÉPENDANTE')}</span><small>{t('footer_text','Les contenus sont publiés après examen éditorial. Les sources et les limites doivent rester consultables.')}</small><small>{t('footer_copyright','© 2 Passions')}</small></div>
     </footer>
     {!isSupabaseConfigured && <div className="config-banner">CONNEXION À LA BASE DOCUMENTAIRE NON CONFIGURÉE</div>}
