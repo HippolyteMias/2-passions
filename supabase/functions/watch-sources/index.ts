@@ -81,12 +81,27 @@ function extractItems(xml: string) {
     return { title, link, content, published, guid };
   }).filter((item) => item.title);
 }
-function isHighSchoolMobilisation(title: string, content: string) {
-  const headline = title.toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  const body = content.toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  const highSchool = /\b(lycee|lyceen|lyceenne|lycees|lyceens|lyceennes)\b/.test(headline);
-  const action = /\b(mobilis\w*|blocag\w*|bloqu\w*|blocus|occup\w*|manifest\w*|grev\w*|rassemblement\w*|assemblee generale|cort\w*|evacu\w*|protest\w*|sit.in|violence policiere|intervention policiere)\b/.test(headline + ' ' + body);
-  return highSchool && action;
+function normalizeWatchText(value: string) {
+  return value.toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+function watchCategories(title: string, content: string) {
+  const headline = normalizeWatchText(title), body = normalizeWatchText(content), all = headline + ' ' + body;
+  const action = /\b(mobilis\w*|blocag\w*|bloqu\w*|blocus|occup\w*|manifest\w*|grev\w*|rassemblement\w*|assemblee generale|cort\w*|evacu\w*|protest\w*|sit.in|interpellation\w*)\b/.test(all);
+  const lycee = /\b(lycee|lyceen|lyceenne|lycees|lyceens|lyceennes)\b/.test(all);
+  const student = /\b(etudiant\w*|universit\w*|faculte\w*|campus|crous|unef|fage)\b/.test(all);
+  const government = /\b(gouvernement|premier ministre|ministre\w*|elysee|matignon|annonce\w*|decret\w*|reforme\w*|budget|mesure\w*|plan\w*|projet de loi)\b/.test(all);
+  const politics = /\b(politique|assemblee nationale|senat|deput\w*|parlement\w*|presidentielle|president\w*|parti\w*|49[.]3|motion de censure|budget)\b/.test(all);
+  const categories: string[] = [];
+  if (lycee && action) categories.push('Mobilisations lycéennes');
+  if (student && action) categories.push('Mobilisations étudiantes');
+  if (action && !lycee && !student) categories.push('Mobilisations nationales');
+  if (government && (/\b(annonce\w*|decret\w*|reforme\w*|budget|mesure\w*|plan\w*|projet de loi|presente\w*)\b/.test(all) || lycee || student)) categories.push('Annonces du gouvernement');
+  if (politics) categories.push('Politique nationale');
+  return categories;
+}
+function isRelevantWatchItem(title: string, content: string, topic?: string | null) {
+  const categories = watchCategories(title, content);
+  return topic && topic !== 'Actualité générale' ? categories.includes(topic) : categories.length > 0;
 }
 function summaryOf(content: string, title: string) {
   if (!content) return "Aucun résumé fourni par le flux. Ouvrir l'article pour le consulter.";
@@ -138,7 +153,7 @@ Deno.serve(async (req) => {
       let inserted = 0;
       let skippedIrrelevant = 0;
       for (const item of items) {
-        if (!isHighSchoolMobilisation(item.title, item.content)) {
+        if (!isRelevantWatchItem(item.title, item.content, feed.topic)) {
           skippedIrrelevant++;
           continue;
         }
