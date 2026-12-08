@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Building2, Link2, Pencil, Plus, Save, Search, MapPin, X, Globe2, Trash2 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 
@@ -42,7 +42,7 @@ export default function SchoolManager({entities,profileId,canEdit,canDelete,onMe
   }catch(error){setGeocodeMessage(error instanceof Error?error.message:'Erreur de géocodage');return null}
   finally{setGeocodeBusy(false)}
  }
- async function saveSchool(e:React.FormEvent){
+ async function saveSchool(e:FormEvent){
   e.preventDefault();if(!supabase||!canEdit)return
   if(!form.title.trim()){onMessage('Le nom du lycée est obligatoire.');return}
   let latitude=form.latitude.trim()?Number(form.latitude.replace(',','.')):null,longitude=form.longitude.trim()?Number(form.longitude.replace(',','.')):null
@@ -51,7 +51,8 @@ export default function SchoolManager({entities,profileId,canEdit,canDelete,onMe
   if((latitude===null)!==(longitude===null)){onMessage('Coordonnées incomplètes : renseigne latitude et longitude ou utilise le géocodage.');return}
   if(latitude!==null&&(!Number.isFinite(latitude)||latitude < -90||latitude>90||!Number.isFinite(longitude)||longitude! < -180||longitude! > 180)){onMessage('Coordonnées géographiques invalides.');return}
   setBusy(true)
-  const payload:any={entity_type:'establishment',title:form.title.trim(),official_name:form.official_name.trim()||null,slug:(form.slug.trim()||slugify(form.title)).trim(),uai_code:form.uai_code.trim()||null,school_kind:form.school_kind||'Lycée',academy:form.academy.trim()||null,address:form.address.trim()||null,postal_code:form.postal_code.trim()||null,city:form.city.trim()||null,department:form.department.trim()||null,region:form.region.trim()||null,territory:form.territory.trim()||[form.city,form.department].filter(Boolean).join(' · ')||null,website_url:form.website_url.trim()||null,summary:form.summary.trim()||null,body:form.body.trim()||null,editorial_status:form.editorial_status,verification_status:form.verification_status,event_status:'unknown',latitude,longitude,public_location_label:form.public_location_label.trim()||form.city.trim()||null,location_precision:latitude!==null&&longitude!==null?'public':'hidden',geocoding_query:geo?.query||null,geocoded_at:geo?new Date().toISOString():null,updated_by:profileId,updated_at:new Date().toISOString()}
+  const resolved=geo?{...form,city:geo.city,postal_code:geo.postal_code,department:geo.department,region:geo.region,territory:[geo.city,geo.department].filter(Boolean).join(' · '),public_location_label:geo.city}:form
+  const payload:any={entity_type:'establishment',title:resolved.title.trim(),official_name:resolved.official_name.trim()||null,slug:(resolved.slug.trim()||slugify(resolved.title)).trim(),uai_code:resolved.uai_code.trim()||null,school_kind:resolved.school_kind||'Lycée',academy:resolved.academy.trim()||null,address:resolved.address.trim()||null,postal_code:resolved.postal_code.trim()||null,city:resolved.city.trim()||null,department:resolved.department.trim()||null,region:resolved.region.trim()||null,territory:resolved.territory.trim()||[resolved.city,resolved.department].filter(Boolean).join(' · ')||null,website_url:resolved.website_url.trim()||null,summary:resolved.summary.trim()||null,body:resolved.body.trim()||null,editorial_status:resolved.editorial_status,verification_status:resolved.verification_status,event_status:'unknown',latitude,longitude,public_location_label:resolved.public_location_label.trim()||resolved.city.trim()||null,location_precision:latitude!==null&&longitude!==null?'public':'hidden',geocoding_query:geo?.query||null,geocoded_at:geo?new Date().toISOString():null,updated_by:profileId,updated_at:new Date().toISOString()}
   if(!editing)payload.created_by=profileId
   const result=editing?await supabase.from('entities').update(payload).eq('id',editing.id):await supabase.from('entities').insert(payload)
   setBusy(false)
