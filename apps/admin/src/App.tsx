@@ -26,7 +26,7 @@ const roleLabel: Record<Role,string> = { administrator: 'Administrateur', editor
 const canEdit = (role: Role | null) => role === 'administrator' || role === 'editor'
 
 export default function App() {
-  const [active, setActive] = useState<Section>('Vue générale')
+  const [active, setActive] = useState<Section>(() => { const current = decodeURIComponent(window.location.hash.slice(1)); return sections.some(section => section.label === current) ? current as Section : 'Vue générale' })
   const [menuOpen, setMenuOpen] = useState(false)
   const [session, setSession] = useState<any>(null)
   const [profile, setProfile] = useState<Profile | null>(null)
@@ -89,7 +89,7 @@ export default function App() {
     return () => { mounted = false; listener.subscription.unsubscribe() }
   }, [loadProfile])
 
-  useEffect(() => { if (session && profile) void loadData() }, [session, profile, loadData])
+  useEffect(() => { if (session && profile) void loadData() }, [session, profile, loadData])\n  useEffect(() => { window.history.replaceState(null, '', '#' + encodeURIComponent(active)) }, [active])\n  useEffect(() => { const syncPage = () => { const current = decodeURIComponent(window.location.hash.slice(1)); if (sections.some(section => section.label === current)) setActive(current as Section) }; window.addEventListener('hashchange', syncPage); return () => window.removeEventListener('hashchange', syncPage) }, [])
 
   const filteredEntities = useMemo(() => entities.filter(item => (item.title + ' ' + item.territory + ' ' + item.entity_type).toLowerCase().includes(search.toLowerCase())), [entities, search])
   const counts = useMemo(() => ({ published: entities.filter(x => x.editorial_status === 'published').length, review: entities.filter(x => x.editorial_status === 'review').length, pending: contributions.filter(x => x.status === 'pending' || x.status === 'in_review').length, sources: sources.filter(x => x.verification_status !== 'cross_checked').length }), [entities, contributions, sources])
@@ -160,7 +160,7 @@ export default function App() {
         {active === 'Documents & sources' && <section className="admin-panel"><div className="panel-heading"><div><span className="admin-kicker">RÉFÉRENCES DOCUMENTAIRES</span><h2>Sources enregistrées</h2></div></div>{sources.map(item=><div className="data-row" key={item.id}><div><b>{item.title}</b><small>{item.publisher || 'Éditeur non renseigné'} · {item.source_type || 'Type non renseigné'}</small>{item.source_url && <a href={item.source_url} target="_blank" rel="noreferrer">Ouvrir la source ↗</a>}</div><span className="status-pill">{statusLabel[item.verification_status] || item.verification_status}</span></div>)}{sources.length===0 && <p className="empty-state">Aucune source enregistrée.</p>}</section>}
         <>{active === 'Suivi & veille' && <WatchCenter profileId={profile.id} canEdit={canEdit(profile.role)} onMessage={setMessage}/>}
         {active === 'Centre documentaire' && <DocumentCenter profileId={profile.id} canEdit={canEdit(profile.role)} onMessage={setMessage}/>}
-        {active === 'Médiathèque' && <MediaLibrary profileId={profile.id} canEdit={canEdit(profile.role)} entities={entities.map(x=>({id:x.id,title:x.title}))} onMessage={setMessage}/>}</>
+        {active === 'Médiathèque' && <MediaLibrary profileId={profile.id} canEdit={canEdit(profile.role)} canDelete={profile.role === 'administrator'} entities={entities.map(x=>({id:x.id,title:x.title}))} onMessage={setMessage}/>}</>
         <>{active === 'Observatoires' && <ObservatoryManager profileId={profile.id} canEdit={canEdit(profile.role)} onMessage={setMessage}/>}
         {active === 'Carte & chronologie' && canEdit(profile.role) && <MapTimelineEditor profileId={profile.id} onMessage={setMessage}/>}</>
         {active === 'Contributions' && <section className="admin-panel"><div className="panel-heading"><div><span className="admin-kicker">MODÉRATION</span><h2>Contributions reçues</h2></div></div>{contributions.map(item=><article className="contribution-card" key={item.id}><div className="data-row"><div><b>{item.contribution_type}</b><small>{new Date(item.created_at).toLocaleString('fr-FR')} · {item.contact_email || 'Contribution anonyme'}</small></div><span className="status-pill">{statusLabel[item.status] || item.status}</span></div><p>{item.message}</p>{item.source_url && <a href={item.source_url} target="_blank" rel="noreferrer">Consulter le lien transmis ↗</a>}{['administrator','moderator'].includes(profile.role) && <div className="row-actions"><button onClick={()=>void updateContribution(item.id,'in_review')}>Mettre en examen</button><button onClick={()=>void updateContribution(item.id,'accepted')}>Accepter</button><button onClick={()=>void updateContribution(item.id,'rejected')}>Refuser</button></div>}</article>)}{contributions.length===0 && <p className="empty-state">Aucune contribution reçue.</p>}</section>}
