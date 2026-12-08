@@ -64,7 +64,7 @@ export default function WatchCenter({ profileId, canEdit, onMessage }:{profileId
   return <div className="watch-layout">
     <section className="admin-panel">
       <div className="panel-heading"><div><span className="admin-kicker">SURVEILLANCE DES PUBLICATIONS</span><h2>Flux surveillés</h2></div><button className="primary" disabled={busy} onClick={()=>void run(true)}><RefreshCw size={15}/> {busy?'ANALYSE…':'LANCER LA VEILLE'}</button></div>
-      <p className="document-note">Surveille les flux RSS et Atom. Les résumés affichés sont des extraits automatiques du flux, pas des synthèses journalistiques vérifiées. Aucun élément n'est publié automatiquement.</p>
+      <p className="document-note">Surveille les flux RSS et Atom. 13 sources de presse sont préconfigurées. Le contrôle automatique est planifié toutes les 30 minutes dès que le secret de service est enregistré dans Supabase Vault. Instagram et TikTok ne sont pas encore connectés : leurs API nécessitent des accès dédiés. Les résumés sont des extraits automatiques, pas des synthèses vérifiées. Aucun élément n'est publié automatiquement.</p>
       {canEdit&&<form className="feed-form" onSubmit={addFeed}>
         <label>NOM DE LA SOURCE<input required value={name} onChange={e=>setName(e.target.value)} placeholder="Ex. Communiqués du collectif"/></label>
         <label>URL DU FLUX RSS / ATOM<input required type="url" value={url} onChange={e=>setUrl(e.target.value)} placeholder="https://exemple.org/feed.xml"/></label>
