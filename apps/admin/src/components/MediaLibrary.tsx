@@ -76,7 +76,8 @@ export default function MediaLibrary({ profileId, entities, canEdit, canDelete, 
  async function saveEdit(){
   if(!supabase||!editing||!canEdit)return
   if(!editEntity){onMessage('Associe le média à un dossier.');return}
-  if(file&&!canDelete){onMessage('Le remplacement du fichier est réservé aux administrateurs.');return}\n  if(file&&(!editRights||!editConsent||!editAnonymized)){onMessage('Confirme les droits, le consentement et l’anonymisation avant de remplacer le fichier.');return}
+  if(file&&!canDelete){onMessage('Le remplacement du fichier est réservé aux administrateurs.');return}
+  if(file&&(!editRights||!editConsent||!editAnonymized)){onMessage('Confirme les droits, le consentement et l’anonymisation avant de remplacer le fichier.');return}
   setBusy(true)
   try{
    let nextOriginal=editing.storage_path,nextDerivative=editing.public_derivative_path
