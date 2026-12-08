@@ -349,11 +349,11 @@ export default function App() {
     content = <div className="understand-page"><div className="page-heading section-wrap"><div className="section-index">{t('understand_kicker','04 — DONNÉES, MÉTHODES ET SOURCES')}</div><h1>{t('understand_title','COMPRENDRE.').replace(/\.$/,'')}<span className="red-dot">.</span></h1><p>{t('understand_intro','Les chiffres et les récits ne se suffisent pas à eux-mêmes. Chaque information doit être replacée dans son périmètre, sa méthode et ses limites.')}</p></div>
       <Observatories/>
       <section className="knowledge-section section-wrap"><div className="section-index">COMMENT LIRE UNE ARCHIVE</div><h2>{t('understand_section_title',"UN STATUT N'EST PAS UNE VÉRITÉ ABSOLUE.")}</h2><div className="knowledge-grid">
-        <div><b>{t('knowledge_1_title','Recoupé')}</b><p>{t('knowledge_1_text','Plusieurs sources indépendantes concordent sur l'information présentée.')}</p></div>
-        <div><b>{t('knowledge_2_title','Source unique')}</b><p>{t('knowledge_2_text','L'information repose actuellement sur une seule référence identifiée.')}</p></div>
-        <div><b>{t('knowledge_3_title','Contesté')}</b><p>{t('knowledge_3_text','Des versions divergentes existent. Elles doivent être contextualisées et sourcées.')}</p></div>
-        <div><b>{t('knowledge_4_title','Non vérifiable')}</b><p>{t('knowledge_4_text','Les éléments disponibles ne permettent pas de confirmer l'information à ce stade.')}</p></div>
-      </div><p className="knowledge-note">{t('knowledge_note','Une déclaration, un témoignage, une estimation et un fait recoupé ne sont pas des catégories interchangeables. La charte éditoriale détaille cette distinction.')}</p></section>
+        <div><b>{t('knowledge_1_title','Recoupé')}</b><p>{t("knowledge_1_text","Plusieurs sources indépendantes concordent sur l’information présentée.")}</p></div>
+        <div><b>{t('knowledge_2_title','Source unique')}</b><p>{t("knowledge_2_text","L’information repose actuellement sur une seule référence identifiée.")}</p></div>
+        <div><b>{t('knowledge_3_title','Contesté')}</b><p>{t("knowledge_3_text","Des versions divergentes existent. Elles doivent être contextualisées et sourcées.")}</p></div>
+        <div><b>{t('knowledge_4_title','Non vérifiable')}</b><p>{t("knowledge_4_text","Les éléments disponibles ne permettent pas de confirmer l’information à ce stade.")}</p></div>
+      </div><p className="knowledge-note">{t("knowledge_note","Une déclaration, un témoignage, une estimation et un fait recoupé ne sont pas des catégories interchangeables. La charte éditoriale détaille cette distinction.")}</p></section>
     </div>
   } else {
     content = <div className="project-page"><section className="project-intro section-wrap"><div className="section-index">{t('project_kicker','05 — LE PROJET')}</div><h1>{t('project_title_first','UNE BASE')}<br/><em>{t('project_title_second','DOCUMENTAIRE.')}</em></h1><p>{t('project_intro','2 Passions rassemble des dossiers, des événements, des sources et des médias liés aux mobilisations. La base permet de consulter les archives, de les retrouver par date ou territoire et de contribuer à leur documentation.')}</p></section>
