@@ -29,7 +29,7 @@ export default function MapTimelineEditor({ profileId, onMessage }: { profileId:
     if (!supabase) return
     setLoading(true)
     const { data,error } = await supabase.from('entities')
-      .select('id,title,entity_type,summary,event_date,event_status,editorial_status,city,department,region,latitude,longitude,public_location_label,location_precision')
+      .select('id,title,entity_type,summary,event_date,event_status,editorial_status,territory,city,department,region,latitude,longitude,public_location_label,location_precision')
       .order('event_date',{ascending:false,nullsFirst:false}).limit(300)
     if (error) onMessage('Chargement carte/chronologie impossible : '+error.message)
     else setItems((data||[]) as Entity[])
