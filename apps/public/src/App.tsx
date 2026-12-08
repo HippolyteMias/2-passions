@@ -26,6 +26,13 @@ type Item = {
   event_status: string | null
   slug: string
   created_at: string
+  official_name?: string | null
+  uai_code?: string | null
+  school_kind?: string | null
+  academy?: string | null
+  address?: string | null
+  postal_code?: string | null
+  website_url?: string | null
 }
 type Source = { id: string; title: string; source_url: string | null; publisher: string | null; published_on: string | null; author_label?: string | null; source_type?: string | null }
 type Media = { id: string; entity_id: string; url: string; media_type: string; caption: string | null; credit: string | null; alt_text: string | null }
@@ -109,7 +116,7 @@ export default function App() {
       if (alive && settingsRow?.content) setSiteContent(settingsRow.content as Record<string,string>)
       const { data, error: queryError } = await client
         .from('entities')
-        .select('id,entity_type,title,summary,body,event_date,territory,region,department,city,verification_status,event_status,slug,created_at')
+        .select('id,entity_type,title,summary,body,event_date,territory,region,department,city,verification_status,event_status,slug,created_at,official_name,uai_code,school_kind,academy,address,postal_code,website_url')
         .eq('editorial_status', 'published')
         .order('event_date', { ascending: false, nullsFirst: false })
         .limit(300)
@@ -259,7 +266,7 @@ export default function App() {
     <button className="back-link" onClick={closeDetail}><ArrowLeft size={16}/> {item.entity_type === 'establishment' ? 'Retour aux lycées' : 'Retour aux archives'}</button>
     <div className="dossier-kicker"><span>{item.entity_type === 'establishment' ? 'FICHE LYCÉE' : labels[item.entity_type] || item.entity_type}</span><span>{item.territory || item.region || 'Territoire non précisé'}</span></div>
     <h1>{item.title}</h1>
-    {item.entity_type === 'establishment' && <div className="school-facts"><div><span>COMMUNE</span><b>{item.city || 'Non renseignée'}</b></div><div><span>DÉPARTEMENT</span><b>{item.department || 'Non renseigné'}</b></div><div><span>RÉGION</span><b>{item.region || 'Non renseignée'}</b></div></div>}
+    {item.entity_type === 'establishment' && <div className="school-facts"><div><span>TYPE</span><b>{item.school_kind || 'Lycée'}</b></div><div><span>COMMUNE</span><b>{item.city || 'Non renseignée'}</b></div><div><span>CODE POSTAL</span><b>{item.postal_code || 'Non renseigné'}</b></div><div><span>DÉPARTEMENT</span><b>{item.department || 'Non renseigné'}</b></div><div><span>RÉGION</span><b>{item.region || 'Non renseignée'}</b></div><div><span>ACADÉMIE</span><b>{item.academy || 'Non renseignée'}</b></div>{item.uai_code&&<div><span>CODE UAI</span><b>{item.uai_code}</b></div>}{item.address&&<div><span>ADRESSE DE L’ÉTABLISSEMENT</span><b>{[item.address,item.postal_code,item.city].filter(Boolean).join(', ')}</b></div>}{item.website_url&&<div><span>SITE OFFICIEL</span><b><a href={item.website_url} target="_blank" rel="noreferrer">Consulter le site ↗</a></b></div>}</div>}
     <div className="dossier-meta"><span><CalendarDays size={15}/>{dateLabel(item.event_date)}</span><Status value={item.verification_status}/>{item.event_status && <span className="event-status">{eventStatuses[item.event_status] || item.event_status}</span>}</div>
     {mediaByEntity[item.id]?.length ? <div className="dossier-gallery">
       {mediaByEntity[item.id].slice(0, 8).map((media) => <ImageFrame key={media.id} media={media}/>)}
@@ -350,8 +357,8 @@ export default function App() {
   } else {
     content = <div className="project-page"><section className="project-intro section-wrap"><div className="section-index">{t('project_kicker','05 — LE PROJET')}</div><h1>{t('project_title_first','UNE BASE')}<br/><em>{t('project_title_second','DOCUMENTAIRE.')}</em></h1><p>{t('project_intro','2 Passions rassemble des dossiers, des événements, des sources et des médias liés aux mobilisations. La base permet de consulter les archives, de les retrouver par date ou territoire et de contribuer à leur documentation.')}</p></section>
       <section className="project-principles"><div className="section-wrap project-principle-grid">
-        <div><span>{t('project_principle_1_label','01 / CONSULTER')}</span><h2>{t('project_principle_1_title','DES DOSSIERS DOCUMENTÉS.')}</h2><p>{t('project_principle_1_text,'+'\'Chaque fiche rassemble les informations publiées, leur contexte et les documents associés.\')}</p></div>
-        <div><span>{t('project_principle_2_label','02 / RETROUVER')}</span><h2>{t('project_principle_2_title','DATES, LIEUX ET SOURCES.')}</h2><p>{t('project_principle_2_text,'+'\'La recherche, la carte et la chronologie permettent de naviguer dans les archives.\')}</p></div>
+        <div><span>{t('project_principle_1_label','01 / CONSULTER')}</span><h2>{t('project_principle_1_title','DES DOSSIERS DOCUMENTÉS.')}</h2><p>{t('project_principle_1_text','Chaque fiche rassemble les informations publiées, leur contexte et les documents associés.')}</p></div>
+        <div><span>{t('project_principle_2_label','02 / RETROUVER')}</span><h2>{t('project_principle_2_title','DATES, LIEUX ET SOURCES.')}</h2><p>{t('project_principle_2_text','La recherche, la carte et la chronologie permettent de naviguer dans les archives.')}</p></div>
         <div><span>{t('project_principle_3_label','03 / CONTRIBUER')}</span><h2>{t('project_principle_3_title','ENRICHIR LA BASE.')}</h2><p>{t('project_principle_3_text','Les documents et corrections transmis sont examinés avant toute publication.')}</p></div>
       </div></section>
       <section className="contribute-invite section-wrap"><div><div className="section-index">{t('contribute_kicker','CONTRIBUER À LA MÉMOIRE COMMUNE')}</div><h2 style={{whiteSpace:'pre-line'}}>{t('contribute_title','UNE TRACE À TRANSMETTRE ?').replace(' À ',' À\n').replace(' ?','')}<span className="red-dot"> ?</span></h2><p>{t('contribute_text','Un document, une source, un témoignage ou une correction peut enrichir un dossier. Chaque envoi est examiné par l’équipe avant toute éventuelle publication.')}</p></div><div className="contribute-side"><ShieldCheck size={34}/><b>{t('contribute_warning_title',"RIEN N'EST PUBLIÉ AUTOMATIQUEMENT.")}</b><p>{t('contribute_warning_text',"Évite de transmettre des noms de mineurs, des coordonnées privées ou des informations qui pourraient exposer quelqu'un à un risque.")}</p></div></section>
