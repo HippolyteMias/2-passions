@@ -104,7 +104,7 @@ export default function WatchCenter({ profileId, canEdit, onMessage }:{profileId
     const {data,error}=await supabase.functions.invoke('watch-sources',{body:{force}})
     setBusy(false)
     if(error)onMessage('Veille non exécutée : '+error.message)
-    else{onMessage(`Veille terminée : ${data?.results?.reduce((n:number,x:any)=>n+(x.detected||0),0)||0} nouveauté(s) détectée(s).`);await load()}
+    else{const detected=data?.results?.reduce((n:number,x:any)=>n+(x.detected||0),0)||0;const skipped=data?.results?.reduce((n:number,x:any)=>n+(x.skipped_irrelevant||0),0)||0;onMessage(`Veille terminée : ${detected} article(s) sur les mobilisations lycéennes détecté(s). ${skipped} publication(s) hors sujet écartée(s).`);await load()}
   }
   async function toggleFeed(feed:Feed){if(!supabase)return;const {error}=await supabase.from('watch_sources').update({enabled:!feed.enabled}).eq('id',feed.id);if(error)onMessage('Modification du flux impossible : '+error.message);else await load()}
   async function setStatus(item:Item,status:string){
