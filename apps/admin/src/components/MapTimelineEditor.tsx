@@ -4,17 +4,17 @@ import { supabase } from '../lib/supabase'
 
 type Entity = {
   id: string; title: string; entity_type: string; summary: string | null
-  event_date: string | null; event_status: string; editorial_status: string
+  event_date: string | null; event_status: string; editorial_status: string; territory: string | null
   city: string | null; department: string | null; region: string | null
   latitude: number | null; longitude: number | null
   public_location_label: string | null; location_precision: 'hidden' | 'approximate' | 'public'
 }
 type FormState = {
-  event_date: string; event_status: string; city: string; department: string
+  event_date: string; event_status: string; territory: string; city: string; department: string
   region: string; latitude: string; longitude: string
   public_location_label: string; location_precision: 'hidden' | 'approximate' | 'public'
 }
-const blank: FormState = { event_date:'', event_status:'unknown', city:'', department:'', region:'', latitude:'', longitude:'', public_location_label:'', location_precision:'hidden' }
+const blank: FormState = { event_date:'', event_status:'unknown', territory:'', city:'', department:'', region:'', latitude:'', longitude:'', public_location_label:'', location_precision:'hidden' }
 const typeLabels: Record<string,string> = { mobilisation:'Mobilisation', event:'Événement', establishment:'Établissement', organisation:'Organisation', collective:'Collectif', document:'Document', resource:'Ressource' }
 const statusLabels: Record<string,string> = { draft:'Brouillon', review:'À relire', published:'Publié', archived:'Archivé', rejected:'Refusé' }
 
@@ -40,7 +40,7 @@ export default function MapTimelineEditor({ profileId, onMessage }: { profileId:
   const open = (item:Entity) => {
     setSelected(item)
     setForm({
-      event_date:item.event_date||'', event_status:item.event_status||'unknown',
+      event_date:item.event_date||'', event_status:item.event_status||'unknown', territory:item.territory||'',
       city:item.city||'', department:item.department||'', region:item.region||'',
       latitude:item.latitude==null?'':String(item.latitude), longitude:item.longitude==null?'':String(item.longitude),
       public_location_label:item.public_location_label||'', location_precision:item.location_precision||'hidden'
@@ -49,15 +49,15 @@ export default function MapTimelineEditor({ profileId, onMessage }: { profileId:
   const save = async (e:FormEvent) => {
     e.preventDefault()
     if (!supabase||!selected) return
-    const lat=form.latitude.trim()===''?null:Number(form.latitude)
-    const lng=form.longitude.trim()===''?null:Number(form.longitude)
+    const lat=form.latitude.trim()===''?null:Number(form.latitude.trim().replace(',','.'))
+    const lng=form.longitude.trim()===''?null:Number(form.longitude.trim().replace(',','.'))
     if ((lat===null)!==(lng===null)) { onMessage('Renseigne les deux coordonnées, ou laisse les deux vides.'); return }
     if (lat!==null&&(!Number.isFinite(lat)||lat < -90||lat>90)) { onMessage('Latitude invalide : valeur attendue entre -90 et 90.'); return }
     if (lng!==null&&(!Number.isFinite(lng)||lng < -180||lng>180)) { onMessage('Longitude invalide : valeur attendue entre -180 et 180.'); return }
     if (form.location_precision!=='hidden'&&lat===null) { onMessage('Ajoute des coordonnées pour afficher ce lieu sur la carte.'); return }
     setBusy(true)
     const {error}=await supabase.from('entities').update({
-      event_date:form.event_date||null,event_status:form.event_status,
+      event_date:form.event_date||null,event_status:form.event_status,territory:form.territory.trim()||null,
       city:form.city.trim()||null,department:form.department.trim()||null,region:form.region.trim()||null,
       latitude:lat,longitude:lng,public_location_label:form.public_location_label.trim()||null,
       location_precision:form.location_precision,updated_by:profileId,updated_at:new Date().toISOString()
@@ -91,6 +91,7 @@ export default function MapTimelineEditor({ profileId, onMessage }: { profileId:
           <label>ÉTAT DE L’ÉVÉNEMENT<select value={form.event_status} onChange={e=>setForm({...form,event_status:e.target.value})}>{[['announced','Annoncé'],['confirmed','Confirmé'],['postponed','Reporté'],['cancelled','Annulé'],['unknown','Non confirmé']].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
         </div></div>
         <div className="map-editor-section"><h3><MapPin size={16}/> Localisation</h3><div className="form-grid">
+          <label>TERRITOIRE AFFICHÉ DANS LA CHRONOLOGIE<input value={form.territory} onChange={e=>setForm({...form,territory:e.target.value})} placeholder="Paris, Île-de-France"/></label>
           <label>VILLE<input value={form.city} onChange={e=>setForm({...form,city:e.target.value})} placeholder="Paris"/></label>
           <label>DÉPARTEMENT<input value={form.department} onChange={e=>setForm({...form,department:e.target.value})} placeholder="Paris (75)"/></label>
           <label>RÉGION<input value={form.region} onChange={e=>setForm({...form,region:e.target.value})} placeholder="Île-de-France"/></label>
