@@ -89,7 +89,9 @@ export default function App() {
     return () => { mounted = false; listener.subscription.unsubscribe() }
   }, [loadProfile])
 
-  useEffect(() => { if (session && profile) void loadData() }, [session, profile, loadData])\n  useEffect(() => { window.history.replaceState(null, '', '#' + encodeURIComponent(active)) }, [active])\n  useEffect(() => { const syncPage = () => { const current = decodeURIComponent(window.location.hash.slice(1)); if (sections.some(section => section.label === current)) setActive(current as Section) }; window.addEventListener('hashchange', syncPage); return () => window.removeEventListener('hashchange', syncPage) }, [])
+  useEffect(() => { if (session && profile) void loadData() }, [session, profile, loadData])
+  useEffect(() => { window.history.replaceState(null, '', '#' + encodeURIComponent(active)) }, [active])
+  useEffect(() => { const syncPage = () => { const current = decodeURIComponent(window.location.hash.slice(1)); if (sections.some(section => section.label === current)) setActive(current as Section) }; window.addEventListener('hashchange', syncPage); return () => window.removeEventListener('hashchange', syncPage) }, [])
 
   const filteredEntities = useMemo(() => entities.filter(item => (item.title + ' ' + item.territory + ' ' + item.entity_type).toLowerCase().includes(search.toLowerCase())), [entities, search])
   const counts = useMemo(() => ({ published: entities.filter(x => x.editorial_status === 'published').length, review: entities.filter(x => x.editorial_status === 'review').length, pending: contributions.filter(x => x.status === 'pending' || x.status === 'in_review').length, sources: sources.filter(x => x.verification_status !== 'cross_checked').length }), [entities, contributions, sources])
