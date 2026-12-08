@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { Building2, Link2, Pencil, Plus, Save, Search, MapPin, X, Globe2, Trash2 } from 'lucide-react'
+import { Building2, Link2, Pencil, Plus, Save, Search, MapPin, X, Trash2 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 
 type School = {
