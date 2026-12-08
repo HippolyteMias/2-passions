@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { MapPin, CalendarDays, ArrowUpRight, Map as MapIcon, LocateFixed } from 'lucide-react'
+import { MapPin, CalendarDays, ArrowUpRight, LocateFixed } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 
 type Position=[number,number]
