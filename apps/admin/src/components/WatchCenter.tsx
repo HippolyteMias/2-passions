@@ -8,10 +8,11 @@ type Feedback = { id:string; action:string; item_title:string|null; publisher:st
 const topics = ['Mobilisations lycéennes']
 const stopWords = new Set('avec dans pour contre cette celui celle leurs leur alors après avant entre depuis selon sous vers chez sans plus très être avoir faire sont était comme dont nous vous ils elles une des les aux du de la le un et ou en sur par est au ce ces son sa ses qui que quoi'.split(' '))
 function tokensOf(value:string){return [...new Set(value.toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/[a-z0-9]{4,}/g)||[])].filter(x=>!stopWords.has(x)).slice(0,40)}
-function isHighSchoolMobilisation(value:string){
-  const t=value.toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-  const highSchool=/\b(lycee|lyceen|lyceenne|lycees|lyceens|lyceennes)\b/.test(t)
-  const action=/\b(mobilis\w*|blocag\w*|bloqu\w*|blocus|occup\w*|manifest\w*|grev\w*|rassemblement\w*|assemblee generale|cort\w*|evacu\w*|protest\w*|sit.in|violence policiere|intervention policiere)\b/.test(t)
+function isHighSchoolMobilisation(title:string,context:string){
+  const headline=title.toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+  const body=context.toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+  const highSchool=/\b(lycee|lyceen|lyceenne|lycees|lyceens|lyceennes)\b/.test(headline)
+  const action=/\b(mobilis\w*|blocag\w*|bloqu\w*|blocus|occup\w*|manifest\w*|grev\w*|rassemblement\w*|assemblee generale|cort\w*|evacu\w*|protest\w*|sit.in|violence policiere|intervention policiere)\b/.test(headline+' '+body)
   return highSchool&&action
 }
 function baseScore(value:string,topic:string|null){
@@ -68,7 +69,7 @@ export default function WatchCenter({ profileId, canEdit, onMessage }:{profileId
     }
     return {positive,negative,publishers,ignored:feedback.filter(x=>x.action==='ignored').length,kept:feedback.filter(x=>x.action==='kept'||x.action==='source_added').length}
   },[feedback])
-  const ranked=useMemo(()=>items.filter(item=>isHighSchoolMobilisation([item.title,item.summary,item.excerpt].filter(Boolean).join(' '))).map(item=>{
+  const ranked=useMemo(()=>items.filter(item=>isHighSchoolMobilisation(item.title,[item.summary,item.excerpt].filter(Boolean).join(' '))).map(item=>{
     const feed=feeds.find(f=>f.id===item.watch_source_id)
     const source=item.watch_sources
     const text=[item.title,item.summary,item.excerpt].filter(Boolean).join(' ')
