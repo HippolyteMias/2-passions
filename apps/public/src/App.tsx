@@ -10,7 +10,7 @@ import Observatories from './components/Observatories'
 import ContributionForm from './components/ContributionForm'
 import BrandMark from './components/BrandMark'
 
-type Page = 'accueil' | 'archives' | 'explorer' | 'comprendre' | 'projet'
+type Page = 'accueil' | 'archives' | 'lycees' | 'explorer' | 'comprendre' | 'projet'
 type Item = {
   id: string
   entity_type: string
@@ -34,6 +34,7 @@ type Relation = { from_entity: string; to_entity: string; relation_type: string;
 const pages: { id: Page; label: string; number: string }[] = [
   { id: 'accueil', label: 'Accueil', number: '00' },
   { id: 'archives', label: 'Archives', number: '01' },
+  { id: 'lycees', label: 'Lycées', number: '02' },
   { id: 'explorer', label: 'Explorer', number: '02' },
   { id: 'comprendre', label: 'Comprendre', number: '03' },
   { id: 'projet', label: 'Le projet', number: '04' },
@@ -205,6 +206,7 @@ export default function App() {
       && (!query.trim() || haystack.includes(clean(query.trim())))
   }), [items, activeType, activeTerritory, activeYear, query])
 
+  const schoolItems = items.filter((item) => item.entity_type === 'establishment')
   const featured = items.find((item) => mediaByEntity[item.id]?.length) || items[0]
   const featuredMedia = featured ? mediaByEntity[featured.id]?.[0] : undefined
   const latest = items.filter((item) => item.id !== featured?.id).slice(0, 4)
@@ -228,6 +230,7 @@ export default function App() {
   const pageTitle: Record<Page, string> = {
     accueil: 'La mémoire des mobilisations.',
     archives: 'Les archives.',
+    lycees: 'Les lycées documentés.',
     explorer: 'Explorer les mobilisations.',
     comprendre: 'Comprendre les faits et les traces.',
     projet: 'Une archive pour demain.'
@@ -247,8 +250,9 @@ export default function App() {
 
   const detailView = (item: Item) => <article className="dossier-page">
     <button className="back-link" onClick={closeDetail}><ArrowLeft size={16}/> Retour aux archives</button>
-    <div className="dossier-kicker"><span>{labels[item.entity_type] || item.entity_type}</span><span>{item.territory || item.region || 'Territoire non précisé'}</span></div>
+    <div className="dossier-kicker"><span>{item.entity_type === 'establishment' ? 'FICHE LYCÉE' : labels[item.entity_type] || item.entity_type}</span><span>{item.territory || item.region || 'Territoire non précisé'}</span></div>
     <h1>{item.title}</h1>
+    {item.entity_type === 'establishment' && <div className="school-facts"><div><span>COMMUNE</span><b>{item.city || 'Non renseignée'}</b></div><div><span>DÉPARTEMENT</span><b>{item.department || 'Non renseigné'}</b></div><div><span>RÉGION</span><b>{item.region || 'Non renseignée'}</b></div></div>}
     <div className="dossier-meta"><span><CalendarDays size={15}/>{dateLabel(item.event_date)}</span><Status value={item.verification_status}/>{item.event_status && <span className="event-status">{eventStatuses[item.event_status] || item.event_status}</span>}</div>
     {mediaByEntity[item.id]?.length ? <div className="dossier-gallery">
       {mediaByEntity[item.id].slice(0, 8).map((media) => <ImageFrame key={media.id} media={media}/>)}
@@ -322,6 +326,8 @@ export default function App() {
       {loading ? <div className="loading-line">Chargement des archives publiées…</div> : filteredItems.length ? itemGrid(filteredItems) : <div className="empty-state"><b>Aucun dossier ne correspond à cette recherche.</b><p>Essaie un autre terme ou réinitialise les filtres.</p><button className="button-text" onClick={() => { setQuery(''); setActiveType('all'); setActiveTerritory('all'); setActiveYear('all') }}>Réinitialiser les filtres <ArrowRight size={15}/></button></div>}
       <div className="archive-footnote"><ShieldCheck size={16}/> Les contenus publiés sont identifiés par leur statut de vérification. Les brouillons et contributions privées ne sont jamais visibles dans cette base.</div>
     </section>
+  } else if (page === 'lycees') {
+    content = <div className="schools-page"><section className="page-heading section-wrap"><div className="section-index">02 — ÉTABLISSEMENTS SCOLAIRES</div><h1>LES LYCÉES<span className="red-dot">.</span></h1><p>Des fiches documentaires consacrées aux établissements : contexte, mobilisations associées, dates et sources vérifiées.</p><div className="schools-count"><b>{schoolItems.length.toString().padStart(2,'0')}</b><span>fiche(s) publiée(s)</span></div></section><section className="section-wrap school-archive">{schoolItems.length ? itemGrid(schoolItems,'school-grid') : <div className="empty-state">Aucune fiche de lycée n’a encore été publiée. Les fiches apparaîtront ici après validation éditoriale.</div>}</section></div>
   } else if (page === 'explorer') {
     content = <div className="explorer-page"><div className="page-heading section-wrap"><div className="section-index">02 — LIRE LE TERRITOIRE ET LE TEMPS</div><h1>EXPLORER<span className="red-dot">.</span></h1><p>Une lecture géographique et chronologique des dossiers rendus publics. Les localisations sensibles ou masquées ne sont pas exposées.</p></div><MapTimeline onOpen={(id) => { const match = items.find((item) => item.id === id); if (match) void openItem(match) }}/></div>
   } else if (page === 'comprendre') {
