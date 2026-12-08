@@ -367,7 +367,7 @@ export default function App() {
     </div>
   }
 
-  return <div className="site-shell" style={{'--red':t('theme_accent','#c62026'),'--paper':t('theme_background','#f4f2ee'),'--ink':t('theme_text','#111111')} as React.CSSProperties}>
+  return <div className="site-shell" style={{'--red':t('theme_accent','#c62026'),'--paper':t('theme_background','#f4f2ee'),'--ink':t('theme_text','#111111'),'--surface':t('theme_surface','#f7f5f1')} as React.CSSProperties}>
     <div className="topline"><span>{t('topline_left','ARCHIVES DOCUMENTAIRES INDÉPENDANTES · FRANCE')}</span><span>{t('topline_right','ARCHIVER. DOCUMENTER. TRANSMETTRE.')}</span></div>
     <header className="site-header">
       <button className="brand" onClick={() => navigate('accueil')} aria-label="2 Passions, accueil"><BrandMark/><span>{t('site_name','2 Passions')}</span></button>
