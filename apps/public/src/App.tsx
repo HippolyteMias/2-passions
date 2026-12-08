@@ -35,9 +35,9 @@ const pages: { id: Page; label: string; number: string }[] = [
   { id: 'accueil', label: 'Accueil', number: '00' },
   { id: 'archives', label: 'Archives', number: '01' },
   { id: 'lycees', label: 'Lycées', number: '02' },
-  { id: 'explorer', label: 'Explorer', number: '02' },
-  { id: 'comprendre', label: 'Comprendre', number: '03' },
-  { id: 'projet', label: 'Le projet', number: '04' },
+  { id: 'explorer', label: 'Explorer', number: '03' },
+  { id: 'comprendre', label: 'Comprendre', number: '04' },
+  { id: 'projet', label: 'Le projet', number: '05' },
 ]
 const labels: Record<string, string> = {
   mobilisation: 'Mobilisation', establishment: 'Établissement', event: 'Événement',
@@ -330,9 +330,9 @@ export default function App() {
   } else if (page === 'lycees') {
     content = <div className="schools-page"><section className="page-heading section-wrap"><div className="section-index">02 — ÉTABLISSEMENTS SCOLAIRES</div><h1>LES LYCÉES<span className="red-dot">.</span></h1><p>Des fiches documentaires consacrées aux établissements : contexte, mobilisations associées, dates et sources vérifiées.</p><div className="schools-count"><b>{schoolItems.length.toString().padStart(2,'0')}</b><span>fiche(s) publiée(s)</span></div></section><section className="section-wrap school-archive">{schoolItems.length ? itemGrid(schoolItems,'school-grid') : <div className="empty-state">Aucune fiche de lycée n’a encore été publiée. Les fiches apparaîtront ici après validation éditoriale.</div>}</section></div>
   } else if (page === 'explorer') {
-    content = <div className="explorer-page"><div className="page-heading section-wrap"><div className="section-index">02 — LIRE LE TERRITOIRE ET LE TEMPS</div><h1>EXPLORER<span className="red-dot">.</span></h1><p>Une lecture géographique et chronologique des dossiers rendus publics. Les localisations sensibles ou masquées ne sont pas exposées.</p></div><MapTimeline onOpen={(id) => { const match = items.find((item) => item.id === id); if (match) void openItem(match) }}/></div>
+    content = <div className="explorer-page"><div className="page-heading section-wrap"><div className="section-index">03 — LIRE LE TERRITOIRE ET LE TEMPS</div><h1>EXPLORER<span className="red-dot">.</span></h1><p>Une lecture géographique et chronologique des dossiers rendus publics. Les localisations sensibles ou masquées ne sont pas exposées.</p></div><MapTimeline onOpen={(id) => { const match = items.find((item) => item.id === id); if (match) void openItem(match) }}/></div>
   } else if (page === 'comprendre') {
-    content = <div className="understand-page"><div className="page-heading section-wrap"><div className="section-index">03 — DONNÉES, MÉTHODES ET SOURCES</div><h1>COMPRENDRE<span className="red-dot">.</span></h1><p>Les chiffres et les récits ne se suffisent pas à eux-mêmes. Chaque information doit être replacée dans son périmètre, sa méthode et ses limites.</p></div>
+    content = <div className="understand-page"><div className="page-heading section-wrap"><div className="section-index">04 — DONNÉES, MÉTHODES ET SOURCES</div><h1>COMPRENDRE<span className="red-dot">.</span></h1><p>Les chiffres et les récits ne se suffisent pas à eux-mêmes. Chaque information doit être replacée dans son périmètre, sa méthode et ses limites.</p></div>
       <Observatories/>
       <section className="knowledge-section section-wrap"><div className="section-index">COMMENT LIRE UNE ARCHIVE</div><h2>UN STATUT N'EST PAS<br/>UNE VÉRITÉ ABSOLUE.</h2><div className="knowledge-grid">
         <div><b>Recoupé</b><p>Plusieurs sources indépendantes concordent sur l'information présentée.</p></div>
@@ -342,7 +342,7 @@ export default function App() {
       </div><p className="knowledge-note">Une déclaration, un témoignage, une estimation et un fait recoupé ne sont pas des catégories interchangeables. La charte éditoriale détaille cette distinction.</p></section>
     </div>
   } else {
-    content = <div className="project-page"><section className="project-intro section-wrap"><div className="section-index">04 — LE PROJET</div><h1>UNE BASE<br/><em>DOCUMENTAIRE.</em></h1><p>2 Passions rassemble des dossiers, des événements, des sources et des médias liés aux mobilisations. La base permet de consulter les archives, de les retrouver par date ou territoire et de contribuer à leur documentation.</p></section>
+    content = <div className="project-page"><section className="project-intro section-wrap"><div className="section-index">05 — LE PROJET</div><h1>UNE BASE<br/><em>DOCUMENTAIRE.</em></h1><p>2 Passions rassemble des dossiers, des événements, des sources et des médias liés aux mobilisations. La base permet de consulter les archives, de les retrouver par date ou territoire et de contribuer à leur documentation.</p></section>
       <section className="project-principles"><div className="section-wrap project-principle-grid">
         <div><span>01 / CONSULTER</span><h2>DES DOSSIERS<br/>DOCUMENTÉS.</h2><p>Chaque fiche rassemble les informations publiées, leur contexte et les documents associés.</p></div>
         <div><span>02 / RETROUVER</span><h2>DATES, LIEUX<br/>ET SOURCES.</h2><p>La recherche, la carte et la chronologie permettent de naviguer dans les archives.</p></div>
