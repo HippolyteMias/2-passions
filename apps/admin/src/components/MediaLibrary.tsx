@@ -7,7 +7,7 @@ type MediaRow = { id: string; entity_id: string | null; storage_path: string; pu
 type MediaView = MediaRow & { previewUrl: string | null }
 type Rect = { x:number; y:number; w:number; h:number }
 
-export default function MediaLibrary({ profileId, entities, canEdit, onMessage }: { profileId:string; entities:EntityOption[]; canEdit:boolean; onMessage:(value:string)=>void }) {
+export default function MediaLibrary({ profileId, entities, canEdit, onMessage }: { profileId:string; entities:EntityOption[]; canEdit:boolean; canDelete:boolean; onMessage:(value:string)=>void }) {
  const canvasRef=useRef<HTMLCanvasElement|null>(null), imageRef=useRef<HTMLImageElement|null>(null)
  const [file,setFile]=useState<File|null>(null),[caption,setCaption]=useState(''),[credit,setCredit]=useState(''),[entityId,setEntityId]=useState('')
  const [rights,setRights]=useState(false),[consent,setConsent]=useState(false),[anonymized,setAnonymized]=useState(false)
@@ -141,7 +141,7 @@ export default function MediaLibrary({ profileId, entities, canEdit, onMessage }
     <div className="media-thumb">{row.previewUrl?<img src={row.previewUrl} alt={row.caption||row.file_name||'Aperçu du média'}/>:<div className="media-no-preview">Aperçu indisponible</div>}</div>
     <div className="media-card-body"><div className="media-card-heading"><b>{row.caption||row.file_name||'Média sans légende'}</b><span className={'status-pill '+row.editorial_status}>{row.editorial_status==='published'?'Publié':'Brouillon'}</span></div>
      <small>{entities.find(e=>e.id===row.entity_id)?.title||'Sans dossier'} · {row.file_name||'Fichier sans nom'}</small><small>Crédit : {row.credit||'Non renseigné'} · {new Date(row.created_at).toLocaleDateString('fr-FR')}</small>
-     <div className="media-card-actions"><button type="button" onClick={()=>void openOriginal(row)}><ExternalLink size={14}/> Original</button>{canEdit&&<button type="button" onClick={()=>openEdit(row)}><Pencil size={14}/> Modifier</button>}{canEdit&&row.editorial_status!=='published'&&row.rights_status==='cleared'&&row.consent_reviewed&&row.anonymization_reviewed&&<button type="button" className="media-publish" onClick={()=>void publish(row)}>Publier</button>}{canEdit&&<button type="button" className="media-delete" onClick={()=>void removeMedia(row)}><Trash2 size={14}/> Supprimer</button>}</div>
+     <div className="media-card-actions"><button type="button" onClick={()=>void openOriginal(row)}><ExternalLink size={14}/> Original</button>{canEdit&&<button type="button" onClick={()=>openEdit(row)}><Pencil size={14}/> Modifier</button>}{canEdit&&row.editorial_status!=='published'&&row.rights_status==='cleared'&&row.consent_reviewed&&row.anonymization_reviewed&&<button type="button" className="media-publish" onClick={()=>void publish(row)}>Publier</button>}{canDelete&&<button type="button" className="media-delete" onClick={()=>void removeMedia(row)}><Trash2 size={14}/> Supprimer</button>}</div>
     </div>
    </article>)}</div>
    {!filtered.length&&<p className="empty-state">Aucun média ne correspond à cette recherche.</p>}
