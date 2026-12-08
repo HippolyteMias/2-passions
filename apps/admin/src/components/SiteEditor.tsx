@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Save, RefreshCw, Palette, FileText, Navigation, Search, Home } from 'lucide-react'
+import { Save, Palette, FileText, Navigation, Search, Home } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 
 type Field = { key:string; label:string; help?:string; multiline?:boolean; boolean?:boolean; entitySelect?:boolean }
