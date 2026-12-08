@@ -5,9 +5,15 @@ import { supabase } from '../lib/supabase'
 type Feed = { id:string; name:string; feed_url:string; publisher:string|null; topic:string|null; enabled:boolean; last_checked_at:string|null; last_error:string|null }
 type Item = { id:string; watch_source_id:string; title:string; item_url:string|null; summary:string|null; excerpt?:string|null; published_at:string|null; status:string; created_source_id:string|null; watch_sources?:{name:string;publisher?:string|null;topic?:string|null} }
 type Feedback = { id:string; action:string; item_title:string|null; publisher:string|null; topic:string|null; tokens:string[]; created_at:string }
-const topics = ['Mobilisations lycéennes','Mobilisations étudiantes','Mouvements sociaux','Politique','Éducation','Répression & libertés publiques','Syndicats & organisations','Médias','Autre']
+const topics = ['Mobilisations lycéennes']
 const stopWords = new Set('avec dans pour contre cette celui celle leurs leur alors après avant entre depuis selon sous vers chez sans plus très être avoir faire sont était comme dont nous vous ils elles une des les aux du de la le un et ou en sur par est au ce ces son sa ses qui que quoi'.split(' '))
 function tokensOf(value:string){return [...new Set(value.toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/[a-z0-9]{4,}/g)||[])].filter(x=>!stopWords.has(x)).slice(0,40)}
+function isHighSchoolMobilisation(value:string){
+  const t=value.toLocaleLowerCase('fr').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'')
+  const highSchool=/\\b(lycee|lyceen|lyceenne|lycees|lyceens|lyceennes)\\b/.test(t)
+  const action=/\\b(mobilis\\w*|blocag\\w*|bloqu\\w*|blocus|occup\\w*|manifest\\w*|grev\\w*|rassemblement\\w*|assemblee generale|cort\\w*|evacu\\w*|protest\\w*|sit.in|violence policiere|intervention policiere)\\b/.test(t)
+  return highSchool&&action
+}
 function baseScore(value:string,topic:string|null){
   const t=value.toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
   let score=0
@@ -62,7 +68,7 @@ export default function WatchCenter({ profileId, canEdit, onMessage }:{profileId
     }
     return {positive,negative,publishers,ignored:feedback.filter(x=>x.action==='ignored').length,kept:feedback.filter(x=>x.action==='kept'||x.action==='source_added').length}
   },[feedback])
-  const ranked=useMemo(()=>items.map(item=>{
+  const ranked=useMemo(()=>items.filter(item=>isHighSchoolMobilisation([item.title,item.summary,item.excerpt].filter(Boolean).join(' '))).map(item=>{
     const feed=feeds.find(f=>f.id===item.watch_source_id)
     const source=item.watch_sources
     const text=[item.title,item.summary,item.excerpt].filter(Boolean).join(' ')
@@ -120,8 +126,8 @@ export default function WatchCenter({ profileId, canEdit, onMessage }:{profileId
   }
   return <div className="watch-layout watch-personalized">
     <section className="admin-panel">
-      <div className="panel-heading"><div><span className="admin-kicker">VEILLE ÉDITORIALE — 2 PASSIONS</span><h2>Une veille centrée sur les mobilisations</h2></div><button className="primary" disabled={busy} onClick={()=>void run(true)}><RefreshCw size={15}/> {busy?'ANALYSE…':'LANCER LA VEILLE'}</button></div>
-      <p className="document-note">Priorité éditoriale : mobilisations lycéennes, blocus et occupations. Ensuite : mobilisations étudiantes, mouvements sociaux, politique, éducation, répression et libertés publiques. Les résultats sont classés selon ces priorités et tes décisions. Aucun contenu n’est publié automatiquement.</p>
+      <div className="panel-heading"><div><span className="admin-kicker">VEILLE ÉDITORIALE — 2 PASSIONS</span><h2>Mobilisations lycéennes uniquement</h2></div><button className="primary" disabled={busy} onClick={()=>void run(true)}><RefreshCw size={15}/> {busy?'ANALYSE…':'LANCER LA VEILLE'}</button></div>
+      <p className="document-note">Veille spécialisée : seuls les articles qui associent explicitement un lycée ou des lycéens à une mobilisation, un blocus, un blocage, une occupation, une manifestation, une grève ou un rassemblement sont conservés. Les autres sujets des médias généralistes sont écartés. Aucun contenu n’est publié automatiquement.</p>
       <div className="watch-learning">
         <div className="watch-learning-title"><Brain size={17}/><div><b>La veille apprend de tes choix</b><small>Les signaux sont enregistrés pour ton compte et influencent le classement.</small></div></div>
         <div className="watch-learning-stats"><span><b>{learning.kept}</b> éléments conservés / sources ajoutées</span><span><b>{learning.ignored}</b> éléments ignorés</span><span><b>{learning.positive.size}</b> mots-clés renforcés</span></div>
@@ -135,7 +141,7 @@ export default function WatchCenter({ profileId, canEdit, onMessage }:{profileId
         <div className="form-grid"><label>ÉDITEUR<input value={publisher} onChange={e=>setPublisher(e.target.value)} placeholder="Organisation ou média"/></label><label>THÈME PRIORITAIRE<select value={topic} onChange={e=>setTopic(e.target.value)}>{topics.map(x=><option key={x}>{x}</option>)}</select></label></div>
         <button className="primary" disabled={busy}><Plus size={15}/> AJOUTER ET APPRENDRE</button>
       </form>}
-      <div className="watch-feed-heading"><h3>Sources surveillées ({feeds.length})</h3><small>Les sources que tu ajoutes deviennent un signal positif.</small></div>
+      <div className="watch-feed-heading"><h3>Médias suivis pour les mobilisations lycéennes ({feeds.length})</h3><small>Les flux généralistes sont filtrés pour ne garder que les mobilisations lycéennes.</small></div>
       <div className="watch-feed-list">{feeds.map(feed=><div className="watch-feed" key={feed.id}><div><b>{feed.name}</b><small>{feed.publisher||feed.feed_url} · {feed.topic||'Sans thème'}</small><small>Dernière vérification : {feed.last_checked_at?new Date(feed.last_checked_at).toLocaleString('fr-FR'):'Jamais'}</small>{feed.last_error&&<small className="watch-error">{feed.last_error}</small>}</div><span className={'status-pill '+(feed.enabled?'published':'')}>{feed.enabled?'ACTIF':'PAUSÉ'}</span>{canEdit&&<button className="icon-button" onClick={()=>void toggleFeed(feed)} title={feed.enabled?'Mettre en pause':'Réactiver'}>{feed.enabled?<Pause size={15}/>:<Play size={15}/>}</button>}</div>)}{!feeds.length&&<p className="empty-state">Aucun flux enregistré. Ajoute une adresse RSS ou Atom pour commencer.</p>}</div>
     </section>
     <section className="admin-panel">
