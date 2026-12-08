@@ -76,7 +76,7 @@ export default function MediaLibrary({ profileId, entities, canEdit, onMessage }
  async function saveEdit(){
   if(!supabase||!editing||!canEdit)return
   if(!editEntity){onMessage('Associe le média à un dossier.');return}
-  if(file&&(!editRights||!editConsent||!editAnonymized)){onMessage('Confirme les droits, le consentement et l’anonymisation avant de remplacer le fichier.');return}
+  if(file&&!canDelete){onMessage('Le remplacement du fichier est réservé aux administrateurs.');return}\n  if(file&&(!editRights||!editConsent||!editAnonymized)){onMessage('Confirme les droits, le consentement et l’anonymisation avant de remplacer le fichier.');return}
   setBusy(true)
   try{
    let nextOriginal=editing.storage_path,nextDerivative=editing.public_derivative_path
@@ -149,7 +149,7 @@ export default function MediaLibrary({ profileId, entities, canEdit, onMessage }
   {editing&&<div className="modal-backdrop"><section className="editor-modal media-edit-modal">
    <div className="panel-heading"><div><span className="admin-kicker">MODIFICATION DU MÉDIA</span><h2>Modifier le fichier et ses informations</h2></div><button className="icon-button" onClick={()=>{setEditing(null);setFile(null);setRects([])}}><X size={17}/></button></div>
    <div className="media-edit-preview">{editing.previewUrl&&<img src={editing.previewUrl} alt={editing.caption||'Média actuel'}/>}</div>
-   <label>REMPLACER LE FICHIER (FACULTATIF)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setFile(e.target.files?.[0]||null)}/></label>
+   {canDelete&&<label>REMPLACER LE FICHIER (ADMINISTRATEUR)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setFile(e.target.files?.[0]||null)}/></label>}{!canDelete&&<p className="document-note">Le remplacement du fichier et sa suppression sont réservés aux administrateurs. Tu peux modifier les informations éditoriales ici.</p>}
    {file&&<><div className="anonymizer-help"><ShieldCheck size={18}/> Redessine les zones à pixeliser sur le nouveau fichier avant son remplacement.</div><canvas ref={canvasRef} className="anonymizer-canvas" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}/><div className="row-actions"><button type="button" onClick={()=>setRects([])}>Effacer les zones</button><span>{rects.length} zone(s) à pixeliser</span></div></>}
    <label>DOSSIER ASSOCIÉ<select value={editEntity} onChange={e=>setEditEntity(e.target.value)}><option value="">Choisir un dossier…</option>{entities.map(e=><option key={e.id} value={e.id}>{e.title}</option>)}</select></label>
    <label>LÉGENDE / TEXTE ALTERNATIF<input value={editCaption} onChange={e=>setEditCaption(e.target.value)}/></label><label>CRÉDIT PHOTO / VIDÉO<input value={editCredit} onChange={e=>setEditCredit(e.target.value)}/></label>
