@@ -99,3 +99,32 @@
 .school-event-checks label span{min-width:0}.school-event-checks b,.school-event-checks small{display:block;overflow-wrap:anywhere}
 .school-event-checks b{font-size:11px;line-height:1.35}.school-event-checks small{font-size:9px;color:#888;line-height:1.45;margin-top:4px}
 @media(max-width:650px){.school-manager-heading{flex-direction:column}.school-manager-stats{grid-template-columns:1fr}.school-manager-stats>div{justify-content:space-between}.school-event-checks{grid-template-columns:1fr}.school-admin-row{flex-wrap:wrap}}
+
+/* CMS du site et fiches établissement */
+.site-editor-intro{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:16px}
+.site-editor-intro h2{font-size:21px;line-height:1.2;margin:5px 0}
+.site-editor-intro p{font-size:11px;color:#777;line-height:1.55;max-width:620px;margin:6px 0 0}
+.site-editor-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.site-editor-tabs button{display:inline-flex;align-items:center;gap:7px;padding:9px 11px;background:#f1eee8;border:1px solid #dedbd4;color:#555;font-size:10px;cursor:pointer}
+.site-editor-tabs button.active{background:#171717;color:#fff;border-color:#171717}
+.site-editor-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.site-editor-fields>label{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:9px;letter-spacing:.055em;text-transform:uppercase;color:#777}
+.site-editor-fields input:not([type=color]):not([type=checkbox]),.site-editor-fields textarea,.site-editor-fields select{width:100%;min-width:0;border:1px solid #d5d1c9;background:#fff;padding:10px 11px;color:#171717;font-size:12px;letter-spacing:0;text-transform:none;line-height:1.45}
+.site-editor-fields textarea{resize:vertical;min-height:76px}
+.site-editor-fields input[type=checkbox]{width:18px;height:18px;accent-color:var(--red)}
+.site-field-input{display:flex;align-items:center;gap:8px;min-width:0}
+.site-field-input input[type=color]{width:42px;height:38px;padding:2px;border:1px solid #d5d1c9;background:#fff}
+.site-field-input input:not([type=color]){flex:1}
+.site-editor-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px;padding-top:14px;border-top:1px solid var(--line);font-size:10px;color:#777}
+.school-form-modal{width:min(900px,96vw);max-height:90vh;overflow:auto}
+.school-form-section{padding:15px 0;border-bottom:1px solid var(--line)}
+.school-form-section h3{font-size:12px;line-height:1.3;margin:0 0 12px;color:#222}
+.school-form-section label{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:9px;letter-spacing:.06em;color:#777}
+.school-form-section input,.school-form-section textarea,.school-form-section select{width:100%;min-width:0;border:1px solid #d5d1c9;background:#fff;padding:10px 11px;font-size:12px;letter-spacing:0;color:#171717}
+.school-form-section textarea{resize:vertical;line-height:1.6}
+.school-geocode-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}
+.school-geocode-row button{display:inline-flex;align-items:center;gap:7px;border:1px solid #171717;background:#fff;padding:9px 11px;font-size:9px;cursor:pointer}
+.school-geocode-row span{font-size:10px;color:#777;line-height:1.5;flex:1;min-width:180px}
+.school-manager .school-admin-row{gap:9px}
+.school-admin-row .map-editor-indicator{font-size:9px;white-space:normal}
+@media(max-width:700px){.site-editor-intro{flex-direction:column}.site-editor-fields{grid-template-columns:1fr}.site-editor-footer{align-items:flex-start;flex-direction:column}.school-form-modal{width:96vw;padding:16px}.school-admin-row{flex-wrap:wrap}}
