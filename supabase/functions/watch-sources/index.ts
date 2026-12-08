@@ -82,9 +82,9 @@ function extractItems(xml: string) {
   }).filter((item) => item.title);
 }
 function isHighSchoolMobilisation(title: string, content: string) {
-  const text = `${title} ${content}`.toLocaleLowerCase('fr').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');
-  const highSchool = /\\b(lycee|lyceen|lyceenne|lycees|lyceens|lyceennes)\\b/.test(text);
-  const action = /\\b(mobilis\\w*|blocag\\w*|bloqu\\w*|blocus|occup\\w*|manifest\\w*|grev\\w*|rassemblement\\w*|assemblee generale|cort\\w*|evacu\\w*|protest\\w*|sit.in|violence policiere|intervention policiere)\\b/.test(text);
+  const text = `${title} ${content}`.toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const highSchool = /\b(lycee|lyceen|lyceenne|lycees|lyceens|lyceennes)\b/.test(text);
+  const action = /\b(mobilis\w*|blocag\w*|bloqu\w*|blocus|occup\w*|manifest\w*|grev\w*|rassemblement\w*|assemblee generale|cort\w*|evacu\w*|protest\w*|sit.in|violence policiere|intervention policiere)\b/.test(text);
   return highSchool && action;
 }
 function summaryOf(content: string, title: string) {
