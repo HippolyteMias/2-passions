@@ -9,9 +9,9 @@ const topics = ['Mobilisations lycéennes']
 const stopWords = new Set('avec dans pour contre cette celui celle leurs leur alors après avant entre depuis selon sous vers chez sans plus très être avoir faire sont était comme dont nous vous ils elles une des les aux du de la le un et ou en sur par est au ce ces son sa ses qui que quoi'.split(' '))
 function tokensOf(value:string){return [...new Set(value.toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/[a-z0-9]{4,}/g)||[])].filter(x=>!stopWords.has(x)).slice(0,40)}
 function isHighSchoolMobilisation(value:string){
-  const t=value.toLocaleLowerCase('fr').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'')
-  const highSchool=/\\b(lycee|lyceen|lyceenne|lycees|lyceens|lyceennes)\\b/.test(t)
-  const action=/\\b(mobilis\\w*|blocag\\w*|bloqu\\w*|blocus|occup\\w*|manifest\\w*|grev\\w*|rassemblement\\w*|assemblee generale|cort\\w*|evacu\\w*|protest\\w*|sit.in|violence policiere|intervention policiere)\\b/.test(t)
+  const t=value.toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+  const highSchool=/\b(lycee|lyceen|lyceenne|lycees|lyceens|lyceennes)\b/.test(t)
+  const action=/\b(mobilis\w*|blocag\w*|bloqu\w*|blocus|occup\w*|manifest\w*|grev\w*|rassemblement\w*|assemblee generale|cort\w*|evacu\w*|protest\w*|sit.in|violence policiere|intervention policiere)\b/.test(t)
   return highSchool&&action
 }
 function baseScore(value:string,topic:string|null){
