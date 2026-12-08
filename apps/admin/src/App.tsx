@@ -4,7 +4,8 @@ import { isSupabaseConfigured, supabase } from './lib/supabase'
 import MediaLibrary from './components/MediaLibrary'
 import ObservatoryManager from './components/ObservatoryManager'
 import MapTimelineEditor from './components/MapTimelineEditor'
-import SchoolManager from './components/SchoolManager'\nimport MapLocationPicker from './components/MapLocationPicker'
+import SchoolManager from './components/SchoolManager'
+import MapLocationPicker from './components/MapLocationPicker'
 import SiteEditor from './components/SiteEditor'
 import WatchCenter from './components/WatchCenter'
 import DocumentCenter from './components/DocumentCenter'
@@ -113,7 +114,10 @@ export default function App() {
     e.preventDefault()
     if (!supabase || !profile || !canEdit(profile.role)) return
     setBusy(true); setMessage('')
-    const latitude = entityForm.latitude.trim() ? Number(entityForm.latitude.replace(',', '.')) : null\n    const longitude = entityForm.longitude.trim() ? Number(entityForm.longitude.replace(',', '.')) : null\n    if ((latitude === null) !== (longitude === null) || (latitude !== null && (!Number.isFinite(latitude) || latitude < -90 || latitude > 90 || !Number.isFinite(longitude) || longitude! < -180 || longitude! > 180))) { setBusy(false); setMessage('Coordonnées géographiques invalides ou incomplètes.'); return }\n    const payload: Record<string, unknown> = { ...entityForm, latitude, longitude, public_location_label: entityForm.public_location_label || entityForm.city || null, location_precision: latitude !== null ? 'public' : 'hidden', event_date: entityForm.event_date || null, updated_by: profile.id, updated_at: new Date().toISOString(), published_at: entityForm.editorial_status === 'published' ? new Date().toISOString() : null }
+    const latitude = entityForm.latitude.trim() ? Number(entityForm.latitude.replace(',', '.')) : null
+    const longitude = entityForm.longitude.trim() ? Number(entityForm.longitude.replace(',', '.')) : null
+    if ((latitude === null) !== (longitude === null) || (latitude !== null && (!Number.isFinite(latitude) || latitude < -90 || latitude > 90 || !Number.isFinite(longitude) || longitude! < -180 || longitude! > 180))) { setBusy(false); setMessage('Coordonnées géographiques invalides ou incomplètes.'); return }
+    const payload: Record<string, unknown> = { ...entityForm, latitude, longitude, public_location_label: entityForm.public_location_label || entityForm.city || null, location_precision: latitude !== null ? 'public' : 'hidden', event_date: entityForm.event_date || null, updated_by: profile.id, updated_at: new Date().toISOString(), published_at: entityForm.editorial_status === 'published' ? new Date().toISOString() : null }
     if (!editingId) payload.created_by = profile.id
     const result = editingId ? await supabase.from('entities').update(payload).eq('id', editingId).select('id').single() : await supabase.from('entities').insert(payload).select('id').single()
     if (result.error) { setBusy(false); setMessage('Enregistrement impossible : ' + result.error.message); return }
