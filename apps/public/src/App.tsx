@@ -149,7 +149,7 @@ export default function App() {
     setDetailLoading(true)
     setPage('archives')
     setMobileMenu(false)
-    if (updateHistory) window.history.pushState(null, '', `#dossier/${encodeURIComponent(item.slug)}`)
+    if (updateHistory) window.history.pushState(null, '', item.entity_type === 'establishment' ? `#lycee/${encodeURIComponent(item.slug)}` : `#dossier/${encodeURIComponent(item.slug)}`)
     window.scrollTo({ top: 0, behavior: 'smooth' })
     if (!supabase) { setDetailLoading(false); return }
     const [linksResult, relationsResult] = await Promise.all([
@@ -175,8 +175,8 @@ export default function App() {
   useEffect(() => {
     const syncRoute = () => {
       const route = readHash()
-      if (route.startsWith('dossier/')) {
-        const slug = route.slice('dossier/'.length)
+      if (route.startsWith('dossier/') || route.startsWith('lycee/')) {
+        const slug = route.slice(route.startsWith('lycee/') ? 'lycee/'.length : 'dossier/'.length)
         const match = items.find((item) => item.slug === slug)
         if (match) {
           if (selected?.id !== match.id) void openItem(match, false)
@@ -220,11 +220,12 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
   const closeDetail = () => {
+    const wasSchool = selected?.entity_type === 'establishment'
     setSelected(null)
     setSelectedSources([])
     setRelatedItems([])
-    window.history.replaceState(null, '', '#archives')
-    setPage('archives')
+    window.history.replaceState(null, '', wasSchool ? '#lycees' : '#archives')
+    setPage(wasSchool ? 'lycees' : 'archives')
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
   const pageTitle: Record<Page, string> = {
