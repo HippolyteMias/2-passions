@@ -154,3 +154,26 @@
 .watch-item-priority{border-left:3px solid var(--red);padding-left:12px;background:#fcfaf6}
 .watch-item-priority .watch-score{color:var(--red);font-weight:700}
 @media(max-width:700px){.watch-learning-stats{display:grid;grid-template-columns:1fr 1fr}.watch-feed-heading{align-items:flex-start;flex-direction:column}}
+
+/* Sélecteur cartographique des lieux */
+.map-location-picker{display:grid;gap:9px;margin:12px 0 16px}
+.map-location-search form{display:flex;gap:7px;max-width:none}
+.map-location-search form input{flex:1;min-width:0}
+.map-location-search form button{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;background:#171717;color:#fff;padding:0 13px;font:9px 'IBM Plex Mono',monospace;white-space:nowrap;cursor:pointer}
+.map-location-search form button:disabled{opacity:.55}
+.map-location-results{display:grid;border:1px solid #d5d1c9;background:#fff;max-height:190px;overflow:auto}
+.map-location-results button{display:flex;align-items:center;gap:9px;padding:10px;border:0;border-bottom:1px solid #eee;background:#fff;text-align:left;font:11px Inter;cursor:pointer}
+.map-location-results button:hover{background:#f2eee7}
+.map-location-results svg{color:var(--red);flex-shrink:0}
+.map-location-map-wrap{position:relative;border:1px solid #d5d1c9;background:#eee}
+.map-location-map{height:340px;width:100%;z-index:0}
+.map-location-hint{position:absolute;z-index:400;bottom:9px;left:9px;right:9px;background:rgba(255,255,255,.94);padding:8px 10px;display:flex;align-items:center;gap:7px;font:10px Inter;color:#555;pointer-events:none}
+.map-location-hint svg{color:var(--red);flex-shrink:0}
+.map-location-status{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font:10px 'IBM Plex Mono',monospace;color:#666}
+.map-location-error{color:#a3262c}
+.entity-location-section{border-top:1px solid #ddd;padding-top:16px;margin-top:8px}
+.entity-location-section h3{font:18px Anton,sans-serif;margin:0 0 8px}
+.school-form-modal .map-location-map{height:300px}
+.school-form-modal .leaflet-container{font-family:Inter,Arial,sans-serif}
+.leaflet-control-attribution{font-size:9px!important}
+@media(max-width:640px){.map-location-search form{flex-direction:column}.map-location-search form button{min-height:40px}.map-location-map{height:280px}.map-location-status{font-size:9px}}
