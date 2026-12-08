@@ -81,6 +81,12 @@ function extractItems(xml: string) {
     return { title, link, content, published, guid };
   }).filter((item) => item.title);
 }
+function isHighSchoolMobilisation(title: string, content: string) {
+  const text = `${title} ${content}`.toLocaleLowerCase('fr').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');
+  const highSchool = /\\b(lycee|lyceen|lyceenne|lycees|lyceens|lyceennes)\\b/.test(text);
+  const action = /\\b(mobilis\\w*|blocag\\w*|bloqu\\w*|blocus|occup\\w*|manifest\\w*|grev\\w*|rassemblement\\w*|assemblee generale|cort\\w*|evacu\\w*|protest\\w*|sit.in|violence policiere|intervention policiere)\\b/.test(text);
+  return highSchool && action;
+}
 function summaryOf(content: string, title: string) {
   if (!content) return "Aucun résumé fourni par le flux. Ouvrir l'article pour le consulter.";
   const sentences = content.split(/(?<=[.!?])\s+/).filter((s) => s.length > 35);
@@ -129,7 +135,12 @@ Deno.serve(async (req) => {
       if (xml.length > 1800000) throw new Error("Flux trop volumineux (limite 1,8 Mo).");
       const items = extractItems(xml);
       let inserted = 0;
+      let skippedIrrelevant = 0;
       for (const item of items) {
+        if (!isHighSchoolMobilisation(item.title, item.content)) {
+          skippedIrrelevant++;
+          continue;
+        }
         const guid = await fingerprint(item.guid || item.link || item.title);
         const publishedAt = item.published && !Number.isNaN(Date.parse(item.published)) ? new Date(item.published).toISOString() : null;
         const { data: existing } = await db.from("watch_items").select("id").eq("watch_source_id", feed.id).eq("guid", guid).maybeSingle();
@@ -142,7 +153,7 @@ Deno.serve(async (req) => {
         if (!insertError) inserted++;
       }
       await db.from("watch_sources").update({ last_checked_at: new Date().toISOString(), last_error: null, updated_at: new Date().toISOString() }).eq("id", feed.id);
-      results.push({ source: feed.name, detected: inserted, read: items.length, status: "ok" });
+      results.push({ source: feed.name, detected: inserted, read: items.length, skipped_irrelevant: skippedIrrelevant, status: "ok" });
     } catch (e) {
       const message = e instanceof Error ? e.message : "Erreur inconnue";
       await db.from("watch_sources").update({ last_checked_at: new Date().toISOString(), last_error: message, updated_at: new Date().toISOString() }).eq("id", feed.id);
