@@ -14,8 +14,20 @@ function cleanText(value: string) {
     .replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
     .replace(/\s+/g, " ").trim();
 }
-function textOf(parent: Element, tag: string) {
-  return parent.getElementsByTagName(tag)[0]?.textContent?.trim() || "";
+function readTag(parent: string, tag: string) {
+  const match = parent.match(new RegExp("<((?:[\\w.-]+:)?" + tag + ")\\b[^>]*>([\\s\\S]*?)<\\/\\1\\s*>", "i"));
+  return match?.[2]?.trim() || "";
+}
+function decodeXml(value: string) {
+  return value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, num) => String.fromCodePoint(parseInt(num, 10)))
+    .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+    .replace(/\s+/g, " ").trim();
 }
 function safeFeedUrl(raw: string) {
   const u = new URL(raw);
@@ -28,20 +40,44 @@ function safeFeedUrl(raw: string) {
   }
   return u;
 }
+async function fetchFeed(initialUrl: URL) {
+  let current = initialUrl;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const response = await fetch(current, {
+      headers: {
+        "User-Agent": "2PASSIONS-DocumentaryMonitor/1.0",
+        "Accept": "application/atom+xml, application/rss+xml, application/xml, text/xml"
+      },
+      signal: AbortSignal.timeout(12000),
+      redirect: "manual"
+    });
+    if (![301, 302, 303, 307, 308].includes(response.status)) return response;
+    const location = response.headers.get("location");
+    if (!location) throw new Error("Redirection du flux sans destination.");
+    current = safeFeedUrl(new URL(location, current).toString());
+  }
+  throw new Error("Trop de redirections pour ce flux.");
+}
 function extractItems(xml: string) {
-  const doc = new DOMParser().parseFromString(xml, "text/xml");
-  if (!doc || doc.querySelector("parsererror")) throw new Error("Flux XML illisible.");
-  const rss = Array.from(doc.getElementsByTagName("item"));
-  const atom = Array.from(doc.getElementsByTagName("entry"));
-  return [...rss, ...atom].slice(0, 40).map((node) => {
-    const atomLink = node.getElementsByTagName("link")[0];
-    const link = textOf(node, "link") || atomLink?.getAttribute("href") || "";
-    const title = cleanText(textOf(node, "title"));
-    const raw = textOf(node, "description") || textOf(node, "summary") ||
-      textOf(node, "content:encoded") || textOf(node, "content");
-    const content = cleanText(raw).slice(0, 12000);
-    const published = textOf(node, "pubDate") || textOf(node, "published") || textOf(node, "updated");
-    const guid = textOf(node, "guid") || textOf(node, "id") || link || title;
+  if (!/<(?:[\w.-]+:)?(?:rss|feed|RDF)\b/i.test(xml)) {
+    throw new Error("Le document reçu ne semble pas être un flux RSS ou Atom.");
+  }
+  const blocks = [
+    ...Array.from(xml.matchAll(/<(?:[\w.-]+:)?item\b[^>]*>([\s\S]*?)<\/(?:[\w.-]+:)?item\s*>/gi), (m) => m[1]),
+    ...Array.from(xml.matchAll(/<(?:[\w.-]+:)?entry\b[^>]*>([\s\S]*?)<\/(?:[\w.-]+:)?entry\s*>/gi), (m) => m[1])
+  ];
+  return blocks.slice(0, 40).map((node) => {
+    const linkText = decodeXml(readTag(node, "link"));
+    const linkTag = node.match(/<(?:[\w.-]+:)?link\b([^>]*)\/?>/i);
+    const href = linkTag?.[1]?.match(/\bhref\s*=\s*["']([^"']+)["']/i)?.[1] || "";
+    const link = linkText || decodeXml(href);
+    const title = decodeXml(readTag(node, "title"));
+    const raw = readTag(node, "description") || readTag(node, "summary") ||
+      readTag(node, "encoded") || readTag(node, "content");
+    const content = decodeXml(raw).slice(0, 12000);
+    const published = decodeXml(readTag(node, "pubDate") || readTag(node, "published") ||
+      readTag(node, "updated") || readTag(node, "date"));
+    const guid = decodeXml(readTag(node, "guid") || readTag(node, "id") || link || title);
     return { title, link, content, published, guid };
   }).filter((item) => item.title);
 }
@@ -87,7 +123,7 @@ Deno.serve(async (req) => {
     if (!payload.force && Date.now() - last < interval) continue;
     try {
       const feedUrl = safeFeedUrl(feed.feed_url);
-      const response = await fetch(feedUrl, { headers: { "User-Agent": "2PASSIONS-DocumentaryMonitor/1.0", "Accept": "application/atom+xml, application/rss+xml, application/xml, text/xml" }, signal: AbortSignal.timeout(12000), redirect: "error" });
+      const response = await fetchFeed(feedUrl);
       if (!response.ok) throw new Error(`Flux inaccessible (HTTP ${response.status}).`);
       const xml = await response.text();
       if (xml.length > 1800000) throw new Error("Flux trop volumineux (limite 1,8 Mo).");
