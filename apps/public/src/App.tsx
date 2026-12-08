@@ -218,7 +218,8 @@ export default function App() {
   }), [items, activeType, activeTerritory, activeYear, query])
 
   const schoolItems = items.filter((item) => item.entity_type === 'establishment')
-  const featured = items.find((item) => mediaByEntity[item.id]?.length) || items[0]
+  const visiblePages = pages.filter((entry) => siteContent['show_page_'+entry.id] !== 'false')
+  const featured = items.find((item) => item.id === siteContent.home_featured_entity_id) || items.find((item) => mediaByEntity[item.id]?.length) || items[0]
   const featuredMedia = featured ? mediaByEntity[featured.id]?.[0] : undefined
   const latest = items.filter((item) => item.id !== featured?.id).slice(0, 4)
   const mediaCount = Object.values(mediaByEntity).reduce((sum, entries) => sum + entries.length, 0)
@@ -372,7 +373,7 @@ export default function App() {
       <button className="brand" onClick={() => navigate('accueil')} aria-label="2 Passions, accueil"><BrandMark/><span>{t('site_name','2 Passions')}</span></button>
       <button className="mobile-menu-toggle" onClick={() => setMobileMenu((open) => !open)} aria-label={mobileMenu ? 'Fermer le menu' : 'Ouvrir le menu'}>{mobileMenu ? <X/> : <Menu/>}</button>
       <nav className={mobileMenu ? 'main-nav is-open' : 'main-nav'} aria-label="Navigation principale">
-        {pages.map((entry) => <button key={entry.id} className={page === entry.id ? 'nav-link active' : 'nav-link'} onClick={() => navigate(entry.id)}><span>{entry.number}</span>{t('nav_'+entry.id,entry.label)}</button>)}
+        {visiblePages.map((entry) => <button key={entry.id} className={page === entry.id ? 'nav-link active' : 'nav-link'} onClick={() => navigate(entry.id)}><span>{entry.number}</span>{t('nav_'+entry.id,entry.label)}</button>)}
       </nav>
       <button className="header-contribute" onClick={() => navigate('projet')}>{t('nav_contribute','Contribuer')} <ArrowUpRight size={15}/></button>
     </header>
