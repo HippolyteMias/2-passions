@@ -761,3 +761,27 @@ p, h1, h2, h3, small, b, strong, a, button, label, span {
 .panel-heading{min-width:0;gap:10px;flex-wrap:wrap}
 .panel-heading h3{font-size:12px;line-height:1.35;overflow-wrap:anywhere}
 @media(max-width:640px){.page-heading h1,.project-intro h1,.dossier-page>h1{font-size:clamp(36px,10vw,54px)}.section-heading h2,.home-explore h2,.knowledge-section h2{font-size:clamp(30px,8vw,42px)}.timeline-open{font-size:17px}}
+
+/* Carte départementale détaillée et annuaire des lycées */
+.map-panel-precise{min-width:0;overflow:hidden}
+.france-map-wrap{width:100%;min-width:0;overflow:hidden;background:#f0eee8;border:1px solid #dedbd3;margin:10px 0}
+.france-map-detailed{display:block;width:100%;height:auto;max-height:640px;min-height:300px}
+.department-shape{fill:#e7e4dc;stroke:#fff;stroke-width:1.15;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .16s ease,stroke .16s ease}
+.department-shape:hover{fill:#d7d2c7;stroke:#b7afa2;stroke-width:1.6}
+.department-shape.active{fill:#c9c2b5;stroke:#a61e24;stroke-width:2}
+.map-source-note{font-size:9px;line-height:1.45;color:#888;margin:10px 0 0}
+.map-caption{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.overseas-list button{display:flex;width:100%;justify-content:space-between;gap:12px;padding:8px 0;border:0;border-top:1px solid #ddd;background:transparent;text-align:left;cursor:pointer}
+.overseas-list button span{font-size:11px}.overseas-list button small{font-size:10px;color:#777}
+.schools-page .page-heading{padding-bottom:30px}
+.schools-count{display:flex;align-items:baseline;gap:12px;margin-top:24px;border-top:1px solid var(--line);padding-top:14px}
+.schools-count b{font:30px Anton,sans-serif}.schools-count span{font-size:10px;color:#777;text-transform:uppercase;letter-spacing:.08em}
+.school-archive{padding-bottom:80px}
+.school-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.school-grid .item-card{min-width:0}
+.school-grid .item-card-image{height:170px}
+.school-grid .item-card-content h3{font-size:17px;line-height:1.2}
+.school-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0 28px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0}
+.school-facts>div{min-width:0}.school-facts span,.school-facts b{display:block}.school-facts span{font-size:9px;letter-spacing:.1em;color:#888;margin-bottom:5px}.school-facts b{font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+@media(max-width:850px){.school-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.school-grid{grid-template-columns:1fr}.school-grid .item-card-image{height:210px}.school-facts{grid-template-columns:1fr 1fr}.france-map-detailed{min-height:220px}}
