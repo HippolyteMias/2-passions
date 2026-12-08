@@ -250,7 +250,7 @@ export default function App() {
   </div>
 
   const detailView = (item: Item) => <article className="dossier-page">
-    <button className="back-link" onClick={closeDetail}><ArrowLeft size={16}/> Retour aux archives</button>
+    <button className="back-link" onClick={closeDetail}><ArrowLeft size={16}/> {item.entity_type === 'establishment' ? 'Retour aux lycées' : 'Retour aux archives'}</button>
     <div className="dossier-kicker"><span>{item.entity_type === 'establishment' ? 'FICHE LYCÉE' : labels[item.entity_type] || item.entity_type}</span><span>{item.territory || item.region || 'Territoire non précisé'}</span></div>
     <h1>{item.title}</h1>
     {item.entity_type === 'establishment' && <div className="school-facts"><div><span>COMMUNE</span><b>{item.city || 'Non renseignée'}</b></div><div><span>DÉPARTEMENT</span><b>{item.department || 'Non renseigné'}</b></div><div><span>RÉGION</span><b>{item.region || 'Non renseignée'}</b></div></div>}
