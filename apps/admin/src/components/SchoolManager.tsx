@@ -29,7 +29,7 @@ export default function SchoolManager({entities,profileId,canEdit,canDelete,onMe
   if(!form.address.trim()||!form.postal_code.trim()){setGeocodeMessage('Renseigne au minimum l’adresse et le code postal.');return null}
   setGeocodeBusy(true);setGeocodeMessage('Recherche de l’adresse dans la Base Adresse Nationale…')
   try{
-   const response=await fetch('https://api-adresse.data.gouv.fr/search/?q='+encodeURIComponent(query)+'&limit=1')
+   const response=await fetch('https://data.geopf.fr/geocodage/search/?q='+encodeURIComponent(query)+'&limit=1')
    if(!response.ok)throw new Error('Service de géocodage indisponible')
    const result=await response.json(),feature=result.features?.[0]
    if(!feature||Number(feature.properties?.score||0)<0.45){setGeocodeMessage('Adresse introuvable avec une précision suffisante. Vérifie l’adresse et le code postal.');return null}
