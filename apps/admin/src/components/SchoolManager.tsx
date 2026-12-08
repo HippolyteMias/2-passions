@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Building2, Link2, Pencil, Plus, Save, Search, MapPin, X, Trash2 } from 'lucide-react'
-import { supabase } from '../lib/supabase'\nimport MapLocationPicker from './MapLocationPicker'
+import { supabase } from '../lib/supabase'
+import MapLocationPicker from './MapLocationPicker'
 
 type School = {
  id:string; entity_type:string; slug:string; title:string; official_name?:string|null; uai_code?:string|null; school_kind?:string|null; academy?:string|null
