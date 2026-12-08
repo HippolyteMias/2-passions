@@ -71,3 +71,13 @@
 .media-edit-modal .anonymizer-canvas{max-height:420px;object-fit:contain}
 @media(max-width:850px){.media-grid{grid-template-columns:1fr}.media-thumb{height:220px}}
 @media(max-width:600px){.media-stats{grid-template-columns:1fr}.media-stats>div{padding:10px 12px}.media-card-actions button{font-size:9px}}
+
+.workspace-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.workspace-shortcuts button{display:flex;align-items:center;gap:12px;min-width:0;text-align:left;background:#f4f2ee;border:1px solid var(--line);padding:13px;cursor:pointer;color:#222}
+.workspace-shortcuts button>svg{color:var(--red);flex-shrink:0}
+.workspace-shortcuts button span{min-width:0}
+.workspace-shortcuts button b,.workspace-shortcuts button small{display:block;overflow-wrap:anywhere}
+.workspace-shortcuts button b{font-size:12px;line-height:1.35}
+.workspace-shortcuts button small{font-size:10px;color:#777;line-height:1.45;margin-top:3px}
+.workspace-shortcuts button:hover{border-color:var(--red);background:#fff}
+@media(max-width:600px){.workspace-shortcuts{grid-template-columns:1fr}}
